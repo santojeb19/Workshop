@@ -1,0 +1,6 @@
+{
+  "name": "Pearl City Auto Care",
+  "description": "Mobile-first car and bike repair garage website in Thoothukudi, Tamil Nadu with service pricing, instant cost estimator, online booking, live repair tracker, gallery, reviews, and interactive map.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

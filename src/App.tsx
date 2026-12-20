@@ -1,0 +1,185 @@
+import { useEffect, useState } from 'react';
+import Navbar from './components/Navbar';
+import HeroSection from './components/HeroSection';
+import ServicesSection from './components/ServicesSection';
+import PriceEstimator from './components/PriceEstimator';
+import BookingSection from './components/BookingSection';
+import ServiceTracker from './components/ServiceTracker';
+import GallerySection from './components/GallerySection';
+import ReviewsSection from './components/ReviewsSection';
+import AboutContactSection from './components/AboutContactSection';
+import MobileStickyBar from './components/MobileStickyBar';
+import {
+  INITIAL_TRACKER_RECORDS,
+  normalizeVehicleNumber,
+  type ServiceId,
+  type TrackerRecord,
+} from './data/garageData';
+
+const STORAGE_KEY = 'pearl_city_auto_care_bookings_v1';
+
+function loadStoredBookings(): TrackerRecord[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as TrackerRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function App() {
+  // Shared selection between Services, Price Estimator, and Booking Form
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string>('hatchback');
+  const [selectedServiceId, setSelectedServiceId] =
+    useState<ServiceId>('oil-change');
+
+  // Tracker records: user bookings persisted in localStorage + editable sample jobs
+  const [customBookings, setCustomBookings] = useState<TrackerRecord[]>(() =>
+    loadStoredBookings()
+  );
+  const [trackerFocusPlate, setTrackerFocusPlate] = useState<string>('');
+  const [trackerRevision, setTrackerRevision] = useState<number>(0);
+
+  // Google Maps demo key quota notice state
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleQuotaExceeded = () => {
+      setMapsQuotaExceeded(true);
+    };
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    };
+  }, []);
+
+  const allTrackerRecords: TrackerRecord[] = [
+    ...customBookings,
+    ...INITIAL_TRACKER_RECORDS.filter(
+      (sample) =>
+        !customBookings.some(
+          (custom) =>
+            normalizeVehicleNumber(custom.vehicleNumber) ===
+            normalizeVehicleNumber(sample.vehicleNumber)
+        )
+    ),
+  ];
+
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleSelectService = (
+    serviceId: ServiceId,
+    mode: 'estimate' | 'book'
+  ) => {
+    setSelectedServiceId(serviceId);
+    // Automatically switch to car if AC Repair is picked while a bike is selected
+    if (
+      serviceId === 'ac-repair' &&
+      (selectedVehicleId === 'scooter' ||
+        selectedVehicleId === 'commuter-bike' ||
+        selectedVehicleId === 'cruiser-bike')
+    ) {
+      setSelectedVehicleId('hatchback');
+    }
+    scrollToSection(mode === 'estimate' ? 'estimator' : 'book');
+  };
+
+  const handleBookingCreated = (newRecord: TrackerRecord) => {
+    setCustomBookings((prev) => {
+      const updated = [
+        newRecord,
+        ...prev.filter(
+          (item) =>
+            normalizeVehicleNumber(item.vehicleNumber) !==
+            normalizeVehicleNumber(newRecord.vehicleNumber)
+        ),
+      ];
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota errors gracefully
+      }
+      return updated;
+    });
+  };
+
+  const handleTrackVehicle = (vehicleNumber: string) => {
+    setTrackerFocusPlate(vehicleNumber);
+    setTrackerRevision((prev) => prev + 1);
+    scrollToSection('tracker');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141518]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#F05A1A] focus:text-white focus:font-semibold"
+      >
+        Skip to main content
+      </a>
+
+      {mapsQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
+      <Navbar />
+
+      <main id="main-content" className="flex-1">
+        <HeroSection />
+
+        <ServicesSection onSelectService={handleSelectService} />
+
+        <PriceEstimator
+          vehicleId={selectedVehicleId}
+          serviceId={selectedServiceId}
+          onVehicleChange={setSelectedVehicleId}
+          onServiceChange={setSelectedServiceId}
+          onBookEstimate={() => scrollToSection('book')}
+        />
+
+        <BookingSection
+          selectedVehicleId={selectedVehicleId}
+          selectedServiceId={selectedServiceId}
+          onVehicleChange={setSelectedVehicleId}
+          onServiceChange={setSelectedServiceId}
+          onBookingCreated={handleBookingCreated}
+          onTrackVehicle={handleTrackVehicle}
+        />
+
+        <ServiceTracker
+          key={trackerRevision}
+          records={allTrackerRecords}
+          initialQuery={trackerFocusPlate}
+        />
+
+        <GallerySection />
+
+        <ReviewsSection />
+
+        <AboutContactSection />
+      </main>
+
+      <MobileStickyBar />
+    </div>
+  );
+}

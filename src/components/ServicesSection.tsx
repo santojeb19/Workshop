@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import {
+  Settings,
   Droplets,
   Disc,
-  BatteryCharging,
-  Wind,
+  Zap,
   Wrench,
+  CircleDot,
   ArrowRight,
   Clock,
   Check,
@@ -16,7 +17,7 @@ import {
   type ServiceItem,
 } from '../data/garageData';
 
-type FilterMode = 'all' | 'car' | 'bike';
+type FilterMode = 'all' | 'scooter' | 'motorcycle';
 
 interface ServicesSectionProps {
   onSelectService: (serviceId: ServiceId, mode: 'estimate' | 'book') => void;
@@ -24,16 +25,18 @@ interface ServicesSectionProps {
 
 function ServiceIcon({ name }: { name: ServiceItem['iconName'] }) {
   switch (name) {
+    case 'settings':
+      return <Settings className="w-6 h-6" aria-hidden="true" />;
     case 'droplets':
       return <Droplets className="w-6 h-6" aria-hidden="true" />;
     case 'disc':
       return <Disc className="w-6 h-6" aria-hidden="true" />;
-    case 'battery-charging':
-      return <BatteryCharging className="w-6 h-6" aria-hidden="true" />;
-    case 'wind':
-      return <Wind className="w-6 h-6" aria-hidden="true" />;
+    case 'zap':
+      return <Zap className="w-6 h-6" aria-hidden="true" />;
     case 'wrench':
       return <Wrench className="w-6 h-6" aria-hidden="true" />;
+    case 'circle-dot':
+      return <CircleDot className="w-6 h-6" aria-hidden="true" />;
   }
 }
 
@@ -44,52 +47,54 @@ export default function ServicesSection({
 
   const visibleServices = SERVICES.filter((service) => {
     if (filter === 'all') return true;
-    return service.vehicles.includes(filter);
+    return service.categories.includes(filter);
   });
 
-  const getDisplayPrice = (service: ServiceItem): { label: string; value: string } => {
-    if (filter === 'bike' && service.startingPriceBike !== null) {
-      return { label: 'Bike starting at', value: formatRupees(service.startingPriceBike) };
-    }
-    if (filter === 'car') {
-      return { label: 'Car starting at', value: formatRupees(service.startingPriceCar) };
-    }
-    if (service.startingPriceBike !== null) {
+  const getDisplayPrice = (
+    service: ServiceItem
+  ): { label: string; value: string } => {
+    if (filter === 'scooter') {
       return {
-        label: 'Starting from',
-        value: formatRupees(service.startingPriceBike),
+        label: 'Scooter starting at',
+        value: formatRupees(service.startingPriceScooter),
+      };
+    }
+    if (filter === 'motorcycle') {
+      return {
+        label: 'Motorcycle starting at',
+        value: formatRupees(service.startingPriceMotorcycle),
       };
     }
     return {
-      label: 'Car starting at',
-      value: formatRupees(service.startingPriceCar),
+      label: 'Starting from',
+      value: formatRupees(service.startingPriceScooter),
     };
   };
 
   return (
-    <section id="services" className="bg-[#F7F7F5] py-16 sm:py-24">
+    <section className="bg-[#F7F7F5] py-12 sm:py-16 lg:py-20 flex-1">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Section header + interactive vehicle filter */}
+        {/* Section header + interactive two-wheeler filter */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-3">
-              Workshop Services
+              Bike Workshop Services
             </h2>
             <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-              Clear starting prices for everyday car and two-wheeler repairs. Final quotes are always confirmed after inspection.
+              Clear starting prices for everyday scooter and motorcycle repairs. Final quotes are always confirmed after inspection.
             </p>
           </div>
 
           <div
             role="group"
-            aria-label="Filter services by vehicle type"
+            aria-label="Filter services by two-wheeler type"
             className="inline-flex items-center p-1 bg-neutral-200/80 rounded-xl self-start md:self-auto"
           >
             {(
               [
-                { id: 'all', label: 'All Vehicles' },
-                { id: 'car', label: 'Cars' },
-                { id: 'bike', label: 'Bikes' },
+                { id: 'all', label: 'All Bikes' },
+                { id: 'scooter', label: 'Scooters' },
+                { id: 'motorcycle', label: 'Motorcycles' },
               ] as const
             ).map((option) => (
               <button
@@ -155,15 +160,10 @@ export default function ServicesSection({
                     <p className="font-mono text-2xl font-semibold text-[#141518] tabular-nums leading-tight">
                       {price.value}
                     </p>
-                    {filter === 'all' && service.startingPriceBike !== null && (
+                    {filter === 'all' && (
                       <p className="text-xs text-neutral-500 mt-0.5 tabular-nums">
-                        Car {formatRupees(service.startingPriceCar)} · Bike{' '}
-                        {formatRupees(service.startingPriceBike)}
-                      </p>
-                    )}
-                    {filter === 'all' && service.startingPriceBike === null && (
-                      <p className="text-xs text-neutral-500 mt-0.5">
-                        Cars only
+                        Scooter {formatRupees(service.startingPriceScooter)} ·
+                        Bike {formatRupees(service.startingPriceMotorcycle)}
                       </p>
                     )}
                   </div>

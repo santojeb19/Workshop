@@ -1,4 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ServicesSection from './components/ServicesSection';
@@ -8,6 +15,7 @@ import ServiceTracker from './components/ServiceTracker';
 import GallerySection from './components/GallerySection';
 import ReviewsSection from './components/ReviewsSection';
 import AboutContactSection from './components/AboutContactSection';
+import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
 import {
   INITIAL_TRACKER_RECORDS,
@@ -16,7 +24,7 @@ import {
   type TrackerRecord,
 } from './data/garageData';
 
-const STORAGE_KEY = 'pearl_city_auto_care_bookings_v1';
+const STORAGE_KEY = 'pearl_city_bike_care_bookings_v1';
 
 function loadStoredBookings(): TrackerRecord[] {
   try {
@@ -30,8 +38,13 @@ function loadStoredBookings(): TrackerRecord[] {
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+
   // Shared selection between Services, Price Estimator, and Booking Form
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>('hatchback');
+  const [selectedVehicleId, setSelectedVehicleId] =
+    useState<string>('commuter-bike');
   const [selectedServiceId, setSelectedServiceId] =
     useState<ServiceId>('oil-change');
 
@@ -67,28 +80,12 @@ export default function App() {
     ),
   ];
 
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   const handleSelectService = (
     serviceId: ServiceId,
     mode: 'estimate' | 'book'
   ) => {
     setSelectedServiceId(serviceId);
-    // Automatically switch to car if AC Repair is picked while a bike is selected
-    if (
-      serviceId === 'ac-repair' &&
-      (selectedVehicleId === 'scooter' ||
-        selectedVehicleId === 'commuter-bike' ||
-        selectedVehicleId === 'cruiser-bike')
-    ) {
-      setSelectedVehicleId('hatchback');
-    }
-    scrollToSection(mode === 'estimate' ? 'estimator' : 'book');
+    navigate(mode === 'estimate' ? '/estimate' : '/book');
   };
 
   const handleBookingCreated = (newRecord: TrackerRecord) => {
@@ -113,71 +110,98 @@ export default function App() {
   const handleTrackVehicle = (vehicleNumber: string) => {
     setTrackerFocusPlate(vehicleNumber);
     setTrackerRevision((prev) => prev + 1);
-    scrollToSection('tracker');
+    navigate('/track');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141518]">
-      <a
-        href="#main-content"
+      <button
+        type="button"
+        onClick={() => mainRef.current?.focus()}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#F05A1A] focus:text-white focus:font-semibold"
       >
         Skip to main content
-      </a>
-
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
+      </button>
 
       <Navbar />
 
-      <main id="main-content" className="flex-1">
-        <HeroSection />
+      <main
+        id="main-content"
+        ref={mainRef}
+        tabIndex={-1}
+        className="flex-1 flex flex-col pt-14 md:pt-16 focus:outline-none"
+      >
+        {mapsQuotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center shadow-sm">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-950 hover:text-amber-800"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
 
-        <ServicesSection onSelectService={handleSelectService} />
-
-        <PriceEstimator
-          vehicleId={selectedVehicleId}
-          serviceId={selectedServiceId}
-          onVehicleChange={setSelectedVehicleId}
-          onServiceChange={setSelectedServiceId}
-          onBookEstimate={() => scrollToSection('book')}
-        />
-
-        <BookingSection
-          selectedVehicleId={selectedVehicleId}
-          selectedServiceId={selectedServiceId}
-          onVehicleChange={setSelectedVehicleId}
-          onServiceChange={setSelectedServiceId}
-          onBookingCreated={handleBookingCreated}
-          onTrackVehicle={handleTrackVehicle}
-        />
-
-        <ServiceTracker
-          key={trackerRevision}
-          records={allTrackerRecords}
-          initialQuery={trackerFocusPlate}
-        />
-
-        <GallerySection />
-
-        <ReviewsSection />
-
-        <AboutContactSection />
+        <div
+          key={location.pathname}
+          className="page-transition flex-1 flex flex-col"
+        >
+          <Routes location={location}>
+            <Route path="/" element={<HeroSection />} />
+            <Route
+              path="/services"
+              element={<ServicesSection onSelectService={handleSelectService} />}
+            />
+            <Route
+              path="/estimate"
+              element={
+                <PriceEstimator
+                  vehicleId={selectedVehicleId}
+                  serviceId={selectedServiceId}
+                  onVehicleChange={setSelectedVehicleId}
+                  onServiceChange={setSelectedServiceId}
+                  onBookEstimate={() => navigate('/book')}
+                />
+              }
+            />
+            <Route
+              path="/book"
+              element={
+                <BookingSection
+                  selectedVehicleId={selectedVehicleId}
+                  selectedServiceId={selectedServiceId}
+                  onVehicleChange={setSelectedVehicleId}
+                  onServiceChange={setSelectedServiceId}
+                  onBookingCreated={handleBookingCreated}
+                  onTrackVehicle={handleTrackVehicle}
+                />
+              }
+            />
+            <Route
+              path="/track"
+              element={
+                <ServiceTracker
+                  key={trackerRevision}
+                  records={allTrackerRecords}
+                  initialQuery={trackerFocusPlate}
+                />
+              }
+            />
+            <Route path="/gallery" element={<GallerySection />} />
+            <Route path="/reviews" element={<ReviewsSection />} />
+            <Route path="/contact" element={<AboutContactSection />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </main>
+
+      <Footer />
 
       <MobileStickyBar />
     </div>

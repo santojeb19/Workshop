@@ -1,22 +1,25 @@
 import { Star } from 'lucide-react';
 import { REVIEWS, GARAGE_CONFIG } from '../data/garageData';
+import WorkshopTabs from './WorkshopTabs';
 
 export default function ReviewsSection() {
   return (
-    <section id="reviews" className="bg-white py-16 sm:py-24 border-t border-neutral-200/70">
+    <section className="bg-white py-12 sm:py-16 lg:py-20 flex-1">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-3">
               What Customers Say
             </h2>
             <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-              Feedback from car and bike owners across {GARAGE_CONFIG.city}.
+              Feedback from scooter and motorcycle riders across {GARAGE_CONFIG.city}. ·{' '}
+              <span className="text-neutral-500">
+                {GARAGE_CONFIG.vehiclesServiced} two-wheelers serviced since{' '}
+                {GARAGE_CONFIG.establishedYear}
+              </span>
             </p>
           </div>
-          <p className="text-sm text-neutral-500 whitespace-nowrap">
-            {GARAGE_CONFIG.vehiclesServiced} vehicles serviced since {GARAGE_CONFIG.establishedYear}
-          </p>
+          <WorkshopTabs />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

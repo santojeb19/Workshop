@@ -71,12 +71,6 @@ export default function ServiceTracker({
     setHasSearched(true);
   };
 
-  const handleQuickSample = (plate: string) => {
-    setQuery(plate);
-    setActiveQuery(plate);
-    setHasSearched(true);
-  };
-
   const formatPlate = (raw: string): string => {
     const clean = normalizeVehicleNumber(raw);
     const match = clean.match(/^([A-Z]{2})(\d{2})([A-Z]{1,2})(\d{4})$/);
@@ -85,27 +79,24 @@ export default function ServiceTracker({
   };
 
   return (
-    <section
-      id="tracker"
-      className="bg-white py-16 sm:py-24 border-y border-neutral-200/80"
-    >
+    <section className="bg-white py-12 sm:py-16 lg:py-20 flex-1">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-3">
-            Track Your Repair
+            Track Your Bike Repair
           </h2>
           <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-            Enter your vehicle registration number to check whether your car or bike is Received, In Progress, or Ready for pickup.
+            Enter your bike registration number to check whether your scooter or motorcycle is Received, In Progress, or Ready for pickup.
           </p>
         </div>
 
         {/* Lookup form */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col sm:flex-row gap-3 mb-4"
+          className="flex flex-col sm:flex-row gap-3 mb-8"
         >
           <label htmlFor="tracker-input" className="sr-only">
-            Vehicle registration number
+            Bike registration number
           </label>
           <div className="relative flex-1">
             <Search
@@ -117,7 +108,7 @@ export default function ServiceTracker({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value.toUpperCase())}
-              placeholder="Enter vehicle number (e.g. TN-69-BX-4821)"
+              placeholder="Enter bike number (e.g. TN-69-BX-4821)"
               className="w-full min-h-[52px] pl-12 pr-4 rounded-xl border border-neutral-300 bg-[#F7F7F5] focus:bg-white font-mono text-base uppercase text-[#141518] placeholder:font-sans placeholder:normal-case placeholder:text-neutral-500 focus:border-[#F05A1A] transition-colors"
             />
           </div>
@@ -128,21 +119,6 @@ export default function ServiceTracker({
             Check Status
           </button>
         </form>
-
-        {/* Quick sample plate buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-neutral-500 mb-8">
-          <span>Try sample numbers:</span>
-          {records.slice(0, 3).map((rec) => (
-            <button
-              key={rec.vehicleNumber}
-              type="button"
-              onClick={() => handleQuickSample(formatPlate(rec.vehicleNumber))}
-              className="font-mono text-xs sm:text-sm font-semibold text-[#141518] underline decoration-neutral-300 underline-offset-4 hover:decoration-[#F05A1A] hover:text-[#D84B10] px-1.5 py-1 transition-colors"
-            >
-              {formatPlate(rec.vehicleNumber)}
-            </button>
-          ))}
-        </div>
 
         {/* Status output */}
         <div aria-live="polite">

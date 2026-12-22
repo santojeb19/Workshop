@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X, Wrench, Expand } from 'lucide-react';
 import { GALLERY_ITEMS, type GalleryItem } from '../data/garageData';
+import WorkshopTabs from './WorkshopTabs';
 
 export default function GallerySection() {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
@@ -18,15 +19,18 @@ export default function GallerySection() {
   }, [selectedItem]);
 
   return (
-    <section id="gallery" className="bg-[#F7F7F5] py-16 sm:py-24">
+    <section className="bg-[#F7F7F5] py-12 sm:py-16 lg:py-20 flex-1">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="max-w-xl mb-10 sm:mb-12">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-3">
-            Inside Our Workshop
-          </h2>
-          <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-            Clean bays, organized tools, and careful hands across engine care, brakes, tyres, AC diagnostics, and two-wheeler servicing.
-          </p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="max-w-xl">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-3">
+              Inside Our Bike Workshop
+            </h2>
+            <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
+              Clean two-wheeler bays, organized tools, and careful hands across engine repair, oil service, brakes, electricals, and tyre replacement.
+            </p>
+          </div>
+          <WorkshopTabs />
         </div>
 
         {/* Responsive gallery grid */}

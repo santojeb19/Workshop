@@ -23,13 +23,12 @@ export default function PriceEstimator({
   onBookEstimate,
 }: PriceEstimatorProps) {
   const selectedVehicle = useMemo(
-    () => VEHICLE_OPTIONS.find((v) => v.id === vehicleId) ?? VEHICLE_OPTIONS[3],
+    () => VEHICLE_OPTIONS.find((v) => v.id === vehicleId) ?? VEHICLE_OPTIONS[1],
     [vehicleId]
   );
 
-  // Filter out car-only services (like AC Repair) when a bike/scooter is selected
   const compatibleServices = useMemo(
-    () => SERVICES.filter((s) => s.vehicles.includes(selectedVehicle.category)),
+    () => SERVICES.filter((s) => s.categories.includes(selectedVehicle.category)),
     [selectedVehicle.category]
   );
 
@@ -40,9 +39,9 @@ export default function PriceEstimator({
 
   const estimate = useMemo(() => {
     const base =
-      selectedVehicle.category === 'bike'
-        ? activeService.startingPriceBike ?? activeService.startingPriceCar
-        : activeService.startingPriceCar;
+      selectedVehicle.category === 'scooter'
+        ? activeService.startingPriceScooter
+        : activeService.startingPriceMotorcycle;
 
     const adjustedBase = Math.round((base * selectedVehicle.multiplier) / 50) * 50;
     const highEstimate = Math.round((adjustedBase * 1.25) / 50) * 50;
@@ -57,40 +56,29 @@ export default function PriceEstimator({
     };
   }, [activeService, selectedVehicle]);
 
-  const handleVehicleSelect = (nextId: string) => {
-    onVehicleChange(nextId);
-    const nextVehicle = VEHICLE_OPTIONS.find((v) => v.id === nextId);
-    if (
-      nextVehicle &&
-      !activeService.vehicles.includes(nextVehicle.category)
-    ) {
-      onServiceChange('general-service');
-    }
-  };
-
   return (
-    <section
-      id="estimator"
-      className="bg-[#141518] text-white py-16 sm:py-24"
-    >
+    <section className="bg-[#141518] text-white py-12 sm:py-16 lg:py-20 flex-1 flex items-center">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left column: context */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F5A07A] mb-3">
               <Calculator className="w-4 h-4" aria-hidden="true" />
-              <span>Instant Cost Guide</span>
+              <span>Instant Bike Cost Guide</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
-              Price Estimator
+              Bike Price Estimator
             </h2>
             <p className="text-base sm:text-lg text-neutral-300 leading-relaxed mb-6">
-              Pick your vehicle type and required service to see an instant rupee estimate before visiting our Thoothukudi workshop.
+              Pick your two-wheeler type and required bike service to see an instant rupee estimate before visiting our Thoothukudi workshop.
             </p>
             <div className="flex items-start gap-3 text-sm text-neutral-400">
-              <Info className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5" aria-hidden="true" />
+              <Info
+                className="w-4 h-4 text-neutral-500 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>
-                Estimates cover standard OEM-grade consumables and labour. Exact pricing is confirmed after a quick physical inspection.
+                Estimates cover standard OEM-grade consumables, 4T engine oils, and labour. Exact pricing is confirmed after a quick physical inspection.
               </p>
             </div>
           </div>
@@ -103,32 +91,19 @@ export default function PriceEstimator({
                   htmlFor="estimator-vehicle"
                   className="block text-sm font-medium text-neutral-200 mb-2"
                 >
-                  Vehicle Type
+                  Bike / Scooter Type
                 </label>
                 <select
                   id="estimator-vehicle"
-                  value={vehicleId}
-                  onChange={(e) => handleVehicleSelect(e.target.value)}
+                  value={selectedVehicle.id}
+                  onChange={(e) => onVehicleChange(e.target.value)}
                   className="w-full min-h-[48px] px-4 rounded-xl bg-[#141518] border border-white/15 text-white text-base focus:border-[#F05A1A] transition-colors"
                 >
-                  <optgroup label="Two-Wheelers">
-                    {VEHICLE_OPTIONS.filter((v) => v.category === 'bike').map(
-                      (option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.label}
-                        </option>
-                      )
-                    )}
-                  </optgroup>
-                  <optgroup label="Cars & SUVs">
-                    {VEHICLE_OPTIONS.filter((v) => v.category === 'car').map(
-                      (option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.label}
-                        </option>
-                      )
-                    )}
-                  </optgroup>
+                  {VEHICLE_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -137,7 +112,7 @@ export default function PriceEstimator({
                   htmlFor="estimator-service"
                   className="block text-sm font-medium text-neutral-200 mb-2"
                 >
-                  Service Needed
+                  Bike Service Needed
                 </label>
                 <select
                   id="estimator-service"
@@ -178,7 +153,7 @@ export default function PriceEstimator({
 
               <div className="grid grid-cols-2 gap-4 pt-4 text-sm">
                 <div>
-                  <p className="text-neutral-400">Parts &amp; fluids (est.)</p>
+                  <p className="text-neutral-400">Parts &amp; 4T fluids (est.)</p>
                   <p className="font-mono font-medium text-neutral-100 tabular-nums mt-0.5">
                     ~{formatRupees(estimate.parts)}
                   </p>

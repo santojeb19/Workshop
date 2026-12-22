@@ -62,10 +62,10 @@ export default function BookingSection({
 
   const selectedVehicle =
     VEHICLE_OPTIONS.find((v) => v.id === selectedVehicleId) ??
-    VEHICLE_OPTIONS[3];
+    VEHICLE_OPTIONS[1];
 
   const availableServices = SERVICES.filter((s) =>
-    s.vehicles.includes(selectedVehicle.category)
+    s.categories.includes(selectedVehicle.category)
   );
 
   const effectiveService =
@@ -105,20 +105,21 @@ export default function BookingSection({
 
     setErrors({});
     const normalizedPlate = normalizeVehicleNumber(vehicleNumber);
-    const jobNumber = `PC-${Math.floor(2100 + Math.random() * 800)}`;
+    const jobNumber = `PB-${Math.floor(2100 + Math.random() * 800)}`;
 
     const newRecord: TrackerRecord = {
       vehicleNumber: normalizedPlate,
       jobId: jobNumber,
       vehicleModel: selectedVehicle.label,
-      vehicleType: selectedVehicle.category === 'car' ? 'Car' : 'Bike',
+      vehicleType:
+        selectedVehicle.category === 'scooter' ? 'Scooter' : 'Motorcycle',
       ownerName: name.trim(),
       service: effectiveService.title,
       status: 'Received',
       bay: 'Reception Queue',
       mechanicNote: notes.trim()
-        ? `Booked online (${date}). Customer note: ${notes.trim()}`
-        : `Booked online for ${date}. Our advisor will confirm your bay slot by phone.`,
+        ? `Booked online (${date}). Rider note: ${notes.trim()}`
+        : `Booked online for ${date}. Our bike service advisor will confirm your bay slot by phone.`,
       updatedAt: 'Just now',
       estimatedReady: `Scheduled for ${date}`,
     };
@@ -138,21 +139,21 @@ export default function BookingSection({
   };
 
   return (
-    <section id="book" className="bg-[#F7F7F5] py-16 sm:py-24">
+    <section className="bg-[#F7F7F5] py-12 sm:py-16 lg:py-20 flex-1">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left column: intro & direct call/WhatsApp options */}
           <div className="lg:col-span-5">
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#141518] tracking-tight mb-4">
-              Book a Service
+              Book Bike Service
             </h2>
             <p className="text-base sm:text-lg text-neutral-600 leading-relaxed mb-8">
-              Reserve your bay slot in under a minute. We call to confirm timing before you bring your vehicle in—no payment required online.
+              Reserve your two-wheeler bay slot in under a minute. We call to confirm timing before you ride in—no payment required online.
             </p>
 
             <div className="space-y-4 pt-6 border-t border-neutral-200">
               <p className="text-sm font-semibold text-[#141518]">
-                Need urgent roadside or same-day help?
+                Need urgent breakdown or same-day bike help?
               </p>
               <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
                 <a
@@ -201,13 +202,13 @@ export default function BookingSection({
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-[#F7F7F5] p-5 mb-6 text-sm">
                   <div>
-                    <dt className="text-neutral-500">Vehicle</dt>
+                    <dt className="text-neutral-500">Two-Wheeler</dt>
                     <dd className="font-semibold text-[#141518] mt-0.5">
                       {submittedRecord.vehicleModel}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-neutral-500">Service</dt>
+                    <dt className="text-neutral-500">Bike Service</dt>
                     <dd className="font-semibold text-[#141518] mt-0.5">
                       {submittedRecord.service}
                     </dd>
@@ -232,12 +233,12 @@ export default function BookingSection({
                     onClick={() => onTrackVehicle(submittedRecord.vehicleNumber)}
                     className="min-h-[48px] px-6 py-3 rounded-xl bg-[#F05A1A] hover:bg-[#D84B10] text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                   >
-                    Track My Vehicle
+                    Track My Bike
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <a
                     href={buildWhatsAppUrl(
-                      `Hi, I booked job ${submittedRecord.jobId} for ${submittedRecord.vehicleNumber} (${submittedRecord.service}) on ${date}.`
+                      `Hi, I booked bike job ${submittedRecord.jobId} for ${submittedRecord.vehicleNumber} (${submittedRecord.service}) on ${date}.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -253,7 +254,7 @@ export default function BookingSection({
                   onClick={handleResetForm}
                   className="mt-5 text-sm font-medium text-neutral-600 hover:text-[#141518] underline underline-offset-4"
                 >
-                  Book another vehicle
+                  Book another bike
                 </button>
               </div>
             ) : (
@@ -313,7 +314,7 @@ export default function BookingSection({
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="e.g. 98421 00412"
+                      placeholder="e.g. 98765 43210"
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'booking-phone-error' : undefined}
                       className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] placeholder:text-neutral-400 transition-colors ${
@@ -336,13 +337,13 @@ export default function BookingSection({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Vehicle Number */}
+                  {/* Bike Registration Number */}
                   <div>
                     <label
                       htmlFor="booking-vehicle-number"
                       className="block text-sm font-semibold text-[#141518] mb-1.5"
                     >
-                      Vehicle Number <span className="text-[#D84B10]">*</span>
+                      Bike Registration Number <span className="text-[#D84B10]">*</span>
                     </label>
                     <input
                       id="booking-vehicle-number"
@@ -416,32 +417,18 @@ export default function BookingSection({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Vehicle Type */}
+                  {/* Bike / Scooter Type */}
                   <div>
                     <label
                       htmlFor="booking-vehicle-type"
                       className="block text-sm font-semibold text-[#141518] mb-1.5"
                     >
-                      Vehicle Type
+                      Bike / Scooter Type
                     </label>
                     <select
                       id="booking-vehicle-type"
-                      value={selectedVehicleId}
-                      onChange={(e) => {
-                        const nextId = e.target.value;
-                        onVehicleChange(nextId);
-                        const nextVehicle = VEHICLE_OPTIONS.find(
-                          (v) => v.id === nextId
-                        );
-                        if (
-                          nextVehicle &&
-                          !effectiveService.vehicles.includes(
-                            nextVehicle.category
-                          )
-                        ) {
-                          onServiceChange('general-service');
-                        }
-                      }}
+                      value={selectedVehicle.id}
+                      onChange={(e) => onVehicleChange(e.target.value)}
                       className="w-full min-h-[48px] px-4 rounded-xl border border-neutral-300 bg-white text-base text-[#141518] focus:border-[#F05A1A] transition-colors"
                     >
                       {VEHICLE_OPTIONS.map((option) => (
@@ -452,13 +439,13 @@ export default function BookingSection({
                     </select>
                   </div>
 
-                  {/* Service Type */}
+                  {/* Bike Service Type */}
                   <div>
                     <label
                       htmlFor="booking-service"
                       className="block text-sm font-semibold text-[#141518] mb-1.5"
                     >
-                      Service Type
+                      Bike Service Type
                     </label>
                     <select
                       id="booking-service"
@@ -490,7 +477,7 @@ export default function BookingSection({
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="e.g. Brake noise while stopping, AC cooling is weak..."
+                    placeholder="e.g. Front disc brake squeak, chain slack, self-start issue..."
                     className="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-base text-[#141518] placeholder:text-neutral-400 focus:border-[#F05A1A] transition-colors resize-none"
                   />
                 </div>
@@ -499,7 +486,7 @@ export default function BookingSection({
                   type="submit"
                   className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#F05A1A] hover:bg-[#D84B10] text-white text-base font-bold transition-colors"
                 >
-                  Confirm Service Booking
+                  Confirm Bike Service Booking
                 </button>
               </form>
             )}

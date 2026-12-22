@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Clock, ShieldCheck, IndianRupee, ArrowRight, Wrench } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Clock,
+  ShieldCheck,
+  IndianRupee,
+  ArrowRight,
+  Wrench,
+  Images,
+  Star,
+} from 'lucide-react';
 import { GARAGE_CONFIG, HERO_IMAGE } from '../data/garageData';
 
 const HIGHLIGHTS = [
@@ -13,7 +22,7 @@ const HIGHLIGHTS = [
     icon: ShieldCheck,
     title: 'Genuine OEM Parts',
     description:
-      'We fit authentic filters, fluids, brake pads, and batteries—and return your replaced parts for full transparency.',
+      'We fit authentic filters, 4T oils, brake pads, and batteries—and return your replaced parts for full transparency.',
   },
   {
     icon: IndianRupee,
@@ -27,14 +36,14 @@ export default function HeroSection() {
   const [imageError, setImageError] = useState(false);
 
   return (
-    <section id="home" className="bg-[#141518]">
+    <section className="bg-[#141518] flex-1 flex flex-col">
       {/* Hero viewport band */}
-      <div className="relative overflow-hidden min-h-[520px] sm:min-h-[560px] lg:min-h-[600px] flex items-center">
+      <div className="relative overflow-hidden flex-1 min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex items-center">
         {/* Background workshop photo with CSS fallback */}
         {!imageError ? (
           <img
             src={HERO_IMAGE}
-            alt="Car raised on a hydraulic lift beside a motorcycle inside Pearl City Auto Care garage in Thoothukudi"
+            alt="Motorcycles raised on hydraulic lifts inside Pearl City Bike Care workshop in Thoothukudi"
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
             className="absolute inset-0 w-full h-full object-cover object-center"
@@ -66,7 +75,7 @@ export default function HeroSection() {
               <span aria-hidden="true" className="mx-2 text-neutral-500">
                 ·
               </span>
-              Car &amp; Bike Specialists
+              Two-Wheeler &amp; Motorcycle Specialists
             </p>
 
             <h1
@@ -76,7 +85,7 @@ export default function HeroSection() {
                 textWrap: 'balance',
               }}
             >
-              Reliable car &amp; bike repair you can trust.
+              Reliable bike service you can trust.
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-200 leading-relaxed max-w-xl mb-8">
@@ -84,20 +93,20 @@ export default function HeroSection() {
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <a
-                href="#book"
+              <Link
+                to="/book"
                 className="min-h-[52px] px-7 py-3.5 rounded-xl bg-[#F05A1A] hover:bg-[#D84B10] text-white text-base font-bold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 Book a Service
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </a>
+              </Link>
 
-              <a
-                href="#estimator"
+              <Link
+                to="/estimate"
                 className="min-h-[52px] px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-base font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap"
               >
                 Check Price Estimate
-              </a>
+              </Link>
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-neutral-300">
@@ -148,6 +157,28 @@ export default function HeroSection() {
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-neutral-600">
+              See our bike bays in action or read verified feedback from {GARAGE_CONFIG.city} riders.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/gallery"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#F7F7F5] hover:bg-neutral-200/70 border border-neutral-200 text-sm font-semibold text-[#141518] inline-flex items-center gap-2 transition-colors"
+              >
+                <Images className="w-4 h-4 text-[#F05A1A]" aria-hidden="true" />
+                <span>Workshop Gallery</span>
+              </Link>
+              <Link
+                to="/reviews"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#F7F7F5] hover:bg-neutral-200/70 border border-neutral-200 text-sm font-semibold text-[#141518] inline-flex items-center gap-2 transition-colors"
+              >
+                <Star className="w-4 h-4 text-[#F05A1A]" aria-hidden="true" />
+                <span>Customer Reviews</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

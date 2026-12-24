@@ -101,11 +101,10 @@ export default function ServicesSection({
                 key={option.id}
                 type="button"
                 onClick={() => setFilter(option.id)}
-                className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
-                  filter === option.id
-                    ? 'bg-[#141518] text-white shadow-sm'
-                    : 'text-neutral-700 hover:text-[#141518]'
-                }`}
+                className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${filter === option.id
+                  ? 'bg-[#141518] text-white shadow-sm'
+                  : 'text-neutral-700 hover:text-[#141518]'
+                  }`}
               >
                 {option.label}
               </button>

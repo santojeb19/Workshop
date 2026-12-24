@@ -133,8 +133,7 @@ export default function Footer() {
                 to={link.to}
                 end={link.end}
                 className={({ isActive }) =>
-                  `transition-colors ${
-                    isActive ? 'text-white font-semibold' : 'hover:text-white'
+                  `transition-colors ${isActive ? 'text-white font-semibold' : 'hover:text-white'
                   }`
                 }
               >

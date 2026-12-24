@@ -355,9 +355,8 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                 >
                   <span>{aboutExpanded ? 'Show Less' : 'Read More'}</span>
                   <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-200 ${
-                      aboutExpanded ? 'rotate-180' : ''
-                    }`}
+                    className={`w-4 h-4 transition-transform duration-200 ${aboutExpanded ? 'rotate-180' : ''
+                      }`}
                     aria-hidden="true"
                   />
                 </button>
@@ -437,11 +436,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
             {SERVICE_PACKAGES.map((pkg) => (
               <article
                 key={pkg.id}
-                className={`rounded-2xl p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-1 ${
-                  pkg.featured
-                    ? 'bg-[#1C1E22] border-2 border-[#F05A1A] shadow-xl shadow-[#F05A1A]/10'
-                    : 'bg-[#181A1E] border border-white/10 hover:border-white/25'
-                }`}
+                className={`rounded-2xl p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-1 ${pkg.featured
+                  ? 'bg-[#1C1E22] border-2 border-[#F05A1A] shadow-xl shadow-[#F05A1A]/10'
+                  : 'bg-[#181A1E] border border-white/10 hover:border-white/25'
+                  }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400">
@@ -489,11 +487,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                 <button
                   type="button"
                   onClick={() => onBookService(pkg.serviceId)}
-                  className={`mt-auto w-full min-h-[48px] px-5 py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors ${
-                    pkg.featured
-                      ? 'bg-[#F05A1A] hover:bg-[#D84B10] text-white'
-                      : 'bg-white/10 hover:bg-[#F05A1A] text-white'
-                  }`}
+                  className={`mt-auto w-full min-h-[48px] px-5 py-3 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors ${pkg.featured
+                    ? 'bg-[#F05A1A] hover:bg-[#D84B10] text-white'
+                    : 'bg-white/10 hover:bg-[#F05A1A] text-white'
+                    }`}
                 >
                   Book Now
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -603,11 +600,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                    activeCategory === category
-                      ? 'bg-[#F05A1A] text-white'
-                      : 'bg-[#1C1E22] text-neutral-300 border border-white/10 hover:text-white hover:border-white/25'
-                  }`}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${activeCategory === category
+                    ? 'bg-[#F05A1A] text-white'
+                    : 'bg-[#1C1E22] text-neutral-300 border border-white/10 hover:text-white hover:border-white/25'
+                    }`}
                 >
                   {category}
                 </button>
@@ -701,11 +697,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                                 [item.id]: view,
                               }))
                             }
-                            className={`px-2.5 py-1 rounded-md capitalize transition-colors ${
-                              mode === view
-                                ? 'bg-[#F05A1A] text-white'
-                                : 'text-neutral-400 hover:text-white'
-                            }`}
+                            className={`px-2.5 py-1 rounded-md capitalize transition-colors ${mode === view
+                              ? 'bg-[#F05A1A] text-white'
+                              : 'text-neutral-400 hover:text-white'
+                              }`}
                           >
                             {view === 'split' ? 'Side by Side' : view}
                           </button>
@@ -755,11 +750,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                           className="w-full h-56 sm:h-64 object-cover"
                         />
                         <span
-                          className={`absolute top-3 left-3 px-3 py-1 rounded-md text-xs font-bold ${
-                            mode === 'after'
-                              ? 'bg-[#F05A1A] text-white'
-                              : 'bg-black/80 text-neutral-200 border border-white/15'
-                          }`}
+                          className={`absolute top-3 left-3 px-3 py-1 rounded-md text-xs font-bold ${mode === 'after'
+                            ? 'bg-[#F05A1A] text-white'
+                            : 'bg-black/80 text-neutral-200 border border-white/15'
+                            }`}
                         >
                           {mode === 'before'
                             ? `Before: ${item.beforeLabel}`
@@ -860,11 +854,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                       <Star
                         key={i}
                         aria-hidden="true"
-                        className={`w-4 h-4 ${
-                          i < review.rating
-                            ? 'fill-[#F05A1A] text-[#F05A1A]'
-                            : 'text-neutral-600'
-                        }`}
+                        className={`w-4 h-4 ${i < review.rating
+                          ? 'fill-[#F05A1A] text-[#F05A1A]'
+                          : 'text-neutral-600'
+                          }`}
                       />
                     ))}
                     <span className="ml-2 text-xs text-neutral-400">
@@ -1017,11 +1010,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                         className="p-1 rounded hover:scale-110 transition-transform"
                       >
                         <Star
-                          className={`w-5 h-5 ${
-                            starValue <= reviewRating
-                              ? 'fill-[#F05A1A] text-[#F05A1A]'
-                              : 'text-neutral-600'
-                          }`}
+                          className={`w-5 h-5 ${starValue <= reviewRating
+                            ? 'fill-[#F05A1A] text-[#F05A1A]'
+                            : 'text-neutral-600'
+                            }`}
                         />
                       </button>
                     ))}
@@ -1089,11 +1081,10 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
               return (
                 <div
                   key={faq.id}
-                  className={`rounded-2xl border transition-colors ${
-                    isOpen
-                      ? 'bg-[#1C1E22] border-[#F05A1A]/50'
-                      : 'bg-[#181A1E] border-white/10 hover:border-white/25'
-                  }`}
+                  className={`rounded-2xl border transition-colors ${isOpen
+                    ? 'bg-[#1C1E22] border-[#F05A1A]/50'
+                    : 'bg-[#181A1E] border-white/10 hover:border-white/25'
+                    }`}
                 >
                   <h3>
                     <button
@@ -1107,9 +1098,8 @@ export default function HomeShowcase({ onBookService }: HomeShowcaseProps) {
                     >
                       <span>{faq.question}</span>
                       <ChevronDown
-                        className={`w-5 h-5 text-[#F05A1A] shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`w-5 h-5 text-[#F05A1A] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                          }`}
                         aria-hidden="true"
                       />
                     </button>

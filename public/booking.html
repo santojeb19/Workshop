@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete Service Booking — Pearl City Bike Care</title>
+    <link rel="stylesheet" href="/demo-auth.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="nav-container">
+          <a href="/" class="brand-link">Pearl City Bike Care</a>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/">Home</a>
+            <a href="/services">Services</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/track">Track</a>
+            <a href="/enquiry">Enquiry</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <div class="nav-actions">
+            <a href="/estimate" class="nav-cta">Change Estimate</a>
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              class="mobile-menu-btn"
+              aria-expanded="false"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+            >
+              &#9776;
+            </button>
+          </div>
+        </div>
+        <nav
+          id="mobile-nav-drawer"
+          class="mobile-menu"
+          aria-label="Mobile navigation"
+        >
+          <ul class="mobile-menu-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/estimate">Estimate</a></li>
+            <li><a href="/track">Track</a></li>
+            <li><a href="/enquiry">Enquiry</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+          <a href="/estimate" class="mobile-menu-cta">Change Estimate</a>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <div class="booking-wrapper animate-in">
+          <div class="flow-steps" aria-label="Booking progress">
+            <span class="flow-step is-done">1. Estimate</span>
+            <span aria-hidden="true">&rarr;</span>
+            <span class="flow-step is-done">2. Sign In</span>
+            <span aria-hidden="true">&rarr;</span>
+            <span id="step-booking" class="flow-step is-active">3. Booking</span>
+            <span aria-hidden="true">&rarr;</span>
+            <span id="step-confirmed" class="flow-step">4. Confirmed</span>
+          </div>
+
+          <div class="demo-banner" role="note">
+            <strong>Frontend Demonstration Only:</strong> Your estimate and demo
+            sign-in session are stored in browser <code>sessionStorage</code>.
+            This booking form validates purely on the frontend with no backend
+            database.
+          </div>
+
+          <div
+            id="auth-guard-notice"
+            class="alert-box alert-warning hidden"
+            role="status"
+          >
+            <p style="margin: 0 0 0.75rem">
+              <strong>Sign In Required:</strong> Please complete the demo sign
+              in before confirming your booking. Redirecting to Sign In...
+            </p>
+            <a href="/signin.html" class="btn btn-primary btn-sm">
+              Go to Sign In
+            </a>
+          </div>
+
+          <div id="booking-page-content">
+            <div class="session-bar">
+              <div class="session-user">
+                Signed in (Demo):
+                <strong id="session-user-label">Rider</strong>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.65rem">
+                <a href="/estimate" class="btn btn-secondary btn-sm">
+                  Edit Estimate
+                </a>
+                <button
+                  id="logout-btn"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+
+            <div class="booking-layout">
+              <!-- Booking Summary Sidebar -->
+              <aside class="summary-card no-print" aria-labelledby="summary-heading">
+                <span class="eyebrow">Booking Summary</span>
+                <h2
+                  id="summary-heading"
+                  class="font-display"
+                  style="margin: 0 0 0.4rem; font-size: 1.35rem; font-weight: 800"
+                >
+                  Selected Service Estimate
+                </h2>
+                <p
+                  style="
+                    margin: 0 0 1.15rem;
+                    font-size: 0.86rem;
+                    color: var(--text-muted);
+                    line-height: 1.5;
+                  "
+                >
+                  Automatically retrieved from the Estimate page. Final pricing
+                  is always confirmed after physical bike inspection.
+                </p>
+
+                <div class="estimate-box">
+                  <div class="estimate-row">
+                    <span class="estimate-row-label">Selected Bike Type</span>
+                    <span
+                      id="summary-bike-type"
+                      class="estimate-row-value"
+                    ></span>
+                  </div>
+                  <div class="estimate-row">
+                    <span class="estimate-row-label">Selected Service</span>
+                    <span
+                      id="summary-service"
+                      class="estimate-row-value"
+                    ></span>
+                  </div>
+                  <div class="estimate-row">
+                    <span class="estimate-row-label">Estimated Duration</span>
+                    <span
+                      id="summary-duration"
+                      class="estimate-row-value"
+                    ></span>
+                  </div>
+                  <div class="estimate-row">
+                    <span class="estimate-row-label">Estimated Price Range</span>
+                    <span
+                      id="summary-price-range"
+                      class="estimate-row-value estimate-price-highlight"
+                    ></span>
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    font-size: 0.82rem;
+                    color: var(--text-muted);
+                    line-height: 1.55;
+                  "
+                >
+                  <p style="margin: 0 0 0.4rem">
+                    <strong style="color: #ffffff">Workshop Location:</strong>
+                    61/7E, Mahal Rd, TMC Colony, Ezhil Nagar, Thoothukudi, Tamil
+                    Nadu 628002
+                  </p>
+                  <p style="margin: 0">
+                    <strong style="color: #ffffff">Support:</strong> +91 84289
+                    52505 &middot; santojeb19@gmail.com
+                  </p>
+                </div>
+              </aside>
+
+              <!-- Main Booking Card -->
+              <section class="card" aria-labelledby="booking-heading">
+                <span class="eyebrow">Step 3 · Customer &amp; Slot Details</span>
+                <h1 id="booking-heading" class="card-title">
+                  Confirm Service Booking
+                </h1>
+                <p class="card-subtitle">
+                  Complete your contact details and preferred slot to receive an
+                  instant booking confirmation.
+                </p>
+
+                <!-- Booking Confirmation Screen -->
+                <div
+                  id="booking-confirmation"
+                  class="hidden"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div class="alert-box alert-success">
+                    <strong>Booking Confirmed!</strong> Your service appointment
+                    request has been validated and confirmed (Frontend Demo).
+                  </div>
+
+                  <dl class="summary-grid">
+                    <div class="summary-item">
+                      <dt>Booking Reference ID</dt>
+                      <dd
+                        id="conf-booking-id"
+                        class="font-mono"
+                        style="color: var(--orange-soft)"
+                      ></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Selected Service</dt>
+                      <dd id="conf-service" style="color: var(--orange-soft)"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Selected Bike Type</dt>
+                      <dd id="conf-bike-type"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Estimated Price Range</dt>
+                      <dd id="conf-price-range" class="font-mono"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Customer Name</dt>
+                      <dd id="conf-customer-name"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Email Address</dt>
+                      <dd id="conf-email"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Phone Number</dt>
+                      <dd id="conf-phone" class="font-mono"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Bike Model</dt>
+                      <dd id="conf-bike-model"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Preferred Date &amp; Time</dt>
+                      <dd id="conf-datetime"></dd>
+                    </div>
+                    <div class="summary-item">
+                      <dt>Additional Message</dt>
+                      <dd id="conf-message"></dd>
+                    </div>
+                  </dl>
+
+                  <div
+                    class="no-print"
+                    style="display: flex; flex-wrap: wrap; gap: 0.75rem"
+                  >
+                    <button
+                      id="print-booking-btn"
+                      type="button"
+                      class="btn btn-primary"
+                    >
+                      Print Confirmation
+                    </button>
+                    <button
+                      id="book-another-btn"
+                      type="button"
+                      class="btn btn-secondary"
+                    >
+                      Book Another Service
+                    </button>
+                    <a href="/" class="btn btn-secondary">Back to Home</a>
+                  </div>
+                </div>
+
+                <!-- Booking Form -->
+                <form id="booking-flow-form" class="form-stack" novalidate>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="book-name">
+                        Customer Name <span class="required-star">*</span>
+                      </label>
+                      <input
+                        id="book-name"
+                        name="customerName"
+                        type="text"
+                        autocomplete="name"
+                        class="field-input"
+                        placeholder="e.g. Vignesh Kumar"
+                        required
+                      />
+                      <p id="book-name-error" class="field-error" role="alert"></p>
+                    </div>
+
+                    <div class="field-group">
+                      <label class="field-label" for="book-phone">
+                        Phone Number <span class="required-star">*</span>
+                      </label>
+                      <input
+                        id="book-phone"
+                        name="phone"
+                        type="tel"
+                        autocomplete="tel"
+                        class="field-input"
+                        placeholder="e.g. 98765 43210"
+                        required
+                      />
+                      <p
+                        id="book-phone-error"
+                        class="field-error"
+                        role="alert"
+                      ></p>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="book-email">
+                        Email Address <span class="required-star">*</span>
+                      </label>
+                      <input
+                        id="book-email"
+                        name="email"
+                        type="email"
+                        autocomplete="email"
+                        class="field-input"
+                        placeholder="e.g. rider@example.com"
+                        required
+                      />
+                      <p
+                        id="book-email-error"
+                        class="field-error"
+                        role="alert"
+                      ></p>
+                    </div>
+
+                    <div class="field-group">
+                      <label class="field-label" for="book-model">
+                        Bike Model <span class="required-star">*</span>
+                      </label>
+                      <input
+                        id="book-model"
+                        name="bikeModel"
+                        type="text"
+                        class="field-input"
+                        placeholder="e.g. Royal Enfield Classic 350, Activa 6G"
+                        required
+                      />
+                      <p
+                        id="book-model-error"
+                        class="field-error"
+                        role="alert"
+                      ></p>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label class="field-label" for="book-date">
+                        Preferred Service Date
+                        <span class="required-star">*</span>
+                      </label>
+                      <input
+                        id="book-date"
+                        name="preferredDate"
+                        type="date"
+                        class="field-input"
+                        required
+                      />
+                      <p id="book-date-error" class="field-error" role="alert"></p>
+                    </div>
+
+                    <div class="field-group">
+                      <label class="field-label" for="book-time">
+                        Preferred Time <span class="required-star">*</span>
+                      </label>
+                      <select
+                        id="book-time"
+                        name="preferredTime"
+                        class="field-select"
+                        required
+                      >
+                        <option value="9:00 AM – 11:00 AM">
+                          9:00 AM – 11:00 AM
+                        </option>
+                        <option value="11:00 AM – 1:00 PM">
+                          11:00 AM – 1:00 PM
+                        </option>
+                        <option value="2:00 PM – 4:00 PM">
+                          2:00 PM – 4:00 PM
+                        </option>
+                        <option value="4:00 PM – 6:00 PM">
+                          4:00 PM – 6:00 PM
+                        </option>
+                      </select>
+                      <p id="book-time-error" class="field-error" role="alert"></p>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="book-message">
+                      Additional Message
+                      <span class="optional-tag">(optional)</span>
+                    </label>
+                    <textarea
+                      id="book-message"
+                      name="additionalMessage"
+                      class="field-textarea"
+                      placeholder="e.g. Specific noise, brake check, pickup timing note..."
+                    ></textarea>
+                  </div>
+
+                  <button
+                    id="book-submit-btn"
+                    type="submit"
+                    class="btn btn-primary btn-full"
+                  >
+                    Confirm Booking
+                  </button>
+                </form>
+              </section>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p style="margin: 0">
+            &copy; 2026 Pearl City Bike Care · 61/7E, Mahal Rd, TMC Colony,
+            Ezhil Nagar, Thoothukudi
+          </p>
+          <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/services">Services</a>
+            <a href="/contact">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/demo-auth.js"></script>
+  </body>
+</html>

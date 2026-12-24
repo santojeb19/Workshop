@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { to: '/services', label: 'Services', end: false },
   { to: '/estimate', label: 'Estimate', end: false },
   { to: '/track', label: 'Track', end: false },
+  { to: '/enquiry', label: 'Enquiry', end: false },
   { to: '/contact', label: 'Contact', end: false },
 ];
 

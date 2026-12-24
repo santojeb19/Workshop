@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Pearl City Bike Care</title>
+    <link rel="stylesheet" href="/demo-auth.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="nav-container">
+          <a href="/" class="brand-link">Pearl City Bike Care</a>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/">Home</a>
+            <a href="/services">Services</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/track">Track</a>
+            <a href="/enquiry">Enquiry</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <div class="nav-actions">
+            <a href="/estimate" class="nav-cta">Estimate &amp; Book</a>
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              class="mobile-menu-btn"
+              aria-expanded="false"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+            >
+              &#9776;
+            </button>
+          </div>
+        </div>
+        <nav
+          id="mobile-nav-drawer"
+          class="mobile-menu"
+          aria-label="Mobile navigation"
+        >
+          <ul class="mobile-menu-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/estimate">Estimate</a></li>
+            <li><a href="/track">Track</a></li>
+            <li><a href="/enquiry">Enquiry</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+          <a href="/estimate" class="mobile-menu-cta">Estimate &amp; Book</a>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <div class="auth-wrapper animate-in">
+          <!-- Booking Progress Indicator -->
+          <div class="flow-steps" aria-label="Booking progress">
+            <span class="flow-step is-done">1. Estimate</span>
+            <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+            <span class="flow-step is-active">2. Sign In</span>
+            <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+            <span class="flow-step">3. Booking</span>
+            <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+            <span class="flow-step">4. Confirmed</span>
+          </div>
+
+          <!-- Frontend Demonstration Notice -->
+          <div class="demo-banner" role="note">
+            <strong>Frontend Demonstration Only:</strong> This demo sign-in uses
+            browser <code>sessionStorage</code>. No backend, database, or real
+            authentication server is connected.
+          </div>
+
+          <!-- Selected Estimate Summary Card -->
+          <div
+            id="signin-estimate-preview"
+            class="estimate-box hidden"
+            aria-label="Selected service estimate"
+          >
+            <div class="estimate-row">
+              <span class="estimate-row-label">Selected Bike Type</span>
+              <span id="preview-bike-type" class="estimate-row-value"></span>
+            </div>
+            <div class="estimate-row">
+              <span class="estimate-row-label">Selected Service</span>
+              <span id="preview-service" class="estimate-row-value"></span>
+            </div>
+            <div class="estimate-row">
+              <span class="estimate-row-label">Estimated Price</span>
+              <span
+                id="preview-price"
+                class="estimate-row-value font-mono estimate-price-text"
+              ></span>
+            </div>
+          </div>
+
+          <!-- Existing Active Session Notice -->
+          <div
+            id="existing-session-banner"
+            class="alert-box alert-info hidden"
+            role="status"
+          >
+            <p class="alert-text">
+              Already signed in as
+              <strong id="existing-session-email"></strong>.
+            </p>
+            <div class="alert-actions">
+              <a href="/booking.html" class="btn btn-primary btn-sm">
+                Continue to Booking
+              </a>
+              <button
+                id="existing-logout-btn"
+                type="button"
+                class="btn btn-secondary btn-sm"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign In Card -->
+          <section class="card" aria-labelledby="signin-heading">
+            <span class="eyebrow">Pearl City Bike Care &middot; Sign In</span>
+            <h1 id="signin-heading" class="card-title">Sign In to Book</h1>
+            <p class="card-subtitle">
+              Sign in to carry your selected service estimate directly into the
+              booking form.
+            </p>
+
+          <form id="signin-form" class="form-stack" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="signin-email">
+                Email Address <span class="required-star">*</span>
+              </label>
+              <input id="signin-email" name="email" type="email" autocomplete="email" class="field-input"
+                placeholder="e.g. rider@example.com" required />
+              <p id="signin-email-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="signin-password">
+                Password <span class="required-star">*</span>
+              </label>
+              <div class="password-wrap">
+                <input id="signin-password" name="password" type="password" autocomplete="current-password"
+                  class="field-input" placeholder="Minimum 6 characters" required />
+                <button type="button" class="toggle-password-btn" data-toggle-target="signin-password"
+                  aria-label="Show password" aria-pressed="false">
+                  Show
+                </button>
+              </div>
+              <p id="signin-password-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-utility-row">
+              <a href="/forgot-password.html" class="text-link">
+                Forgot Password?
+              </a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+              Sign In
+            </button>
+          </form>
+
+          <div class="divider-footer">
+            <span class="footer-note">
+              New customer?
+              <a href="/create-account.html" class="text-link">
+                Create Account
+              </a>
+            </span>
+            <a href="/" class="text-link">&larr; Back to Home</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+          <p class="footer-copy">
+            &copy; 2026 Pearl City Bike Care &middot; 61/7E, Mahal Rd, TMC
+            Colony, Ezhil Nagar, Thoothukudi
+          </p>
+          <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/services">Services</a>
+            <a href="/contact">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/demo-auth.js"></script>
+  </body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — Pearl City Bike Care</title>
+    <link rel="stylesheet" href="/demo-auth.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="nav-container">
+          <a href="/" class="brand-link">Pearl City Bike Care</a>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/">Home</a>
+            <a href="/services">Services</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/track">Track</a>
+            <a href="/enquiry">Enquiry</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <div class="nav-actions">
+            <a href="/estimate" class="nav-cta">Estimate &amp; Book</a>
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              class="mobile-menu-btn"
+              aria-expanded="false"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+            >
+              &#9776;
+            </button>
+          </div>
+        </div>
+        <nav
+          id="mobile-nav-drawer"
+          class="mobile-menu"
+          aria-label="Mobile navigation"
+        >
+          <ul class="mobile-menu-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/services">Services</a></li>
+            <li><a href="/estimate">Estimate</a></li>
+            <li><a href="/track">Track</a></li>
+            <li><a href="/enquiry">Enquiry</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+          <a href="/estimate" class="mobile-menu-cta">Estimate &amp; Book</a>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <div class="auth-wrapper animate-in">
+          <div class="demo-banner" role="note">
+            <strong>Frontend Demonstration Only:</strong> Accounts created here
+            are stored temporarily in browser <code>sessionStorage</code> for demo
+            navigation only—not in a backend database.
+          </div>
+
+          <section class="card" aria-labelledby="signup-heading">
+            <span class="eyebrow">Pearl City Bike Care · Create Account</span>
+            <h1 id="signup-heading" class="card-title">Create Account</h1>
+            <p class="card-subtitle">
+              Create a demo rider profile to continue straight to your bike
+              service booking.
+            </p>
+
+            <div
+              id="signup-success"
+              class="alert-box alert-success hidden"
+              role="status"
+            >
+              <p style="margin: 0 0 0.85rem">
+                <strong>Demo Account Created!</strong> Your demo session is now
+                active in this browser tab.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
+                <a href="/booking.html" class="btn btn-primary btn-sm">
+                  Continue to Booking
+                </a>
+                <a href="/signin.html" class="btn btn-secondary btn-sm">
+                  Sign In Page
+                </a>
+              </div>
+            </div>
+
+            <form id="create-account-form" class="form-stack" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="signup-name">
+                  Full Name <span class="required-star">*</span>
+                </label>
+                <input
+                  id="signup-name"
+                  name="fullName"
+                  type="text"
+                  autocomplete="name"
+                  class="field-input"
+                  placeholder="e.g. Karthik Raja"
+                  required
+                />
+                <p id="signup-name-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="signup-mobile">
+                  Phone Number <span class="required-star">*</span>
+                </label>
+                <input
+                  id="signup-mobile"
+                  name="mobile"
+                  type="tel"
+                  autocomplete="tel"
+                  class="field-input"
+                  placeholder="e.g. 98765 43210"
+                  required
+                />
+                <p
+                  id="signup-mobile-error"
+                  class="field-error"
+                  role="alert"
+                ></p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="signup-email">
+                  Email Address <span class="required-star">*</span>
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  class="field-input"
+                  placeholder="e.g. rider@example.com"
+                  required
+                />
+                <p id="signup-email-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="signup-password">
+                    Password <span class="required-star">*</span>
+                  </label>
+                  <div class="password-wrap">
+                    <input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      class="field-input"
+                      placeholder="Min 6 characters"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="toggle-password-btn"
+                      data-toggle-target="signup-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      Show
+                    </button>
+                  </div>
+                  <p
+                    id="signup-password-error"
+                    class="field-error"
+                    role="alert"
+                  ></p>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="signup-confirm">
+                    Confirm Password <span class="required-star">*</span>
+                  </label>
+                  <div class="password-wrap">
+                    <input
+                      id="signup-confirm"
+                      name="confirmPassword"
+                      type="password"
+                      autocomplete="new-password"
+                      class="field-input"
+                      placeholder="Re-enter password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="toggle-password-btn"
+                      data-toggle-target="signup-confirm"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      Show
+                    </button>
+                  </div>
+                  <p
+                    id="signup-confirm-error"
+                    class="field-error"
+                    role="alert"
+                  ></p>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                Create Account
+              </button>
+            </form>
+
+            <div class="divider-footer">
+              <span>
+                Already registered?
+                <a href="/signin.html" class="text-link">Sign In</a>
+              </span>
+              <a href="/" class="text-link">&larr; Back to Home</a>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p style="margin: 0">
+            &copy; 2026 Pearl City Bike Care · 61/7E, Mahal Rd, TMC Colony,
+            Ezhil Nagar, Thoothukudi
+          </p>
+          <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/estimate">Estimate</a>
+            <a href="/signin.html">Sign In</a>
+            <a href="/contact">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/demo-auth.js"></script>
+  </body>
+</html>
+

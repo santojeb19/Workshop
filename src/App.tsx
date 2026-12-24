@@ -14,12 +14,15 @@ import BookingSection from './components/BookingSection';
 import ServiceTracker from './components/ServiceTracker';
 import GallerySection from './components/GallerySection';
 import ReviewsSection from './components/ReviewsSection';
+import EnquirySection from './components/EnquirySection';
 import AboutContactSection from './components/AboutContactSection';
 import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
+import FloatingActions from './components/FloatingActions';
 import {
   INITIAL_TRACKER_RECORDS,
   normalizeVehicleNumber,
+  saveEstimateToSession,
   type ServiceId,
   type TrackerRecord,
 } from './data/garageData';
@@ -80,12 +83,24 @@ export default function App() {
     ),
   ];
 
+  const startEstimateSignInFlow = (
+    vehicleId: string,
+    serviceId: ServiceId
+  ) => {
+    saveEstimateToSession(vehicleId, serviceId);
+    window.location.href = '/signin.html';
+  };
+
   const handleSelectService = (
     serviceId: ServiceId,
     mode: 'estimate' | 'book'
   ) => {
     setSelectedServiceId(serviceId);
-    navigate(mode === 'estimate' ? '/estimate' : '/book');
+    if (mode === 'estimate') {
+      navigate('/estimate');
+      return;
+    }
+    startEstimateSignInFlow(selectedVehicleId, serviceId);
   };
 
   const handleBookingCreated = (newRecord: TrackerRecord) => {
@@ -153,7 +168,16 @@ export default function App() {
           className="page-transition flex-1 flex flex-col"
         >
           <Routes location={location}>
-            <Route path="/" element={<HeroSection />} />
+            <Route
+              path="/"
+              element={
+                <HeroSection
+                  onBookService={(serviceId) =>
+                    handleSelectService(serviceId, 'book')
+                  }
+                />
+              }
+            />
             <Route
               path="/services"
               element={<ServicesSection onSelectService={handleSelectService} />}
@@ -166,7 +190,9 @@ export default function App() {
                   serviceId={selectedServiceId}
                   onVehicleChange={setSelectedVehicleId}
                   onServiceChange={setSelectedServiceId}
-                  onBookEstimate={() => navigate('/book')}
+                  onBookEstimate={(vId, sId) =>
+                    startEstimateSignInFlow(vId, sId)
+                  }
                 />
               }
             />
@@ -195,6 +221,7 @@ export default function App() {
             />
             <Route path="/gallery" element={<GallerySection />} />
             <Route path="/reviews" element={<ReviewsSection />} />
+            <Route path="/enquiry" element={<EnquirySection />} />
             <Route path="/contact" element={<AboutContactSection />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -202,6 +229,8 @@ export default function App() {
       </main>
 
       <Footer />
+
+      <FloatingActions />
 
       <MobileStickyBar />
     </div>

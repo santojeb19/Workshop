@@ -84,12 +84,12 @@ export interface ServiceItem {
   duration: string;
   includes: string[];
   iconName:
-    | 'settings'
-    | 'droplets'
-    | 'disc'
-    | 'zap'
-    | 'wrench'
-    | 'circle-dot';
+  | 'settings'
+  | 'droplets'
+  | 'disc'
+  | 'zap'
+  | 'wrench'
+  | 'circle-dot';
 }
 
 export const SERVICES: ServiceItem[] = [
@@ -397,6 +397,339 @@ export const REVIEWS: ReviewItem[] = [
       'Had a stubborn squeak in the front disc brake and a worn rear tyre. Their mechanic cleaned the caliper pins, fitted a fresh tubeless tyre, and aligned the wheel properly.',
   },
 ];
+
+export interface WhyChooseUsItem {
+  id: string;
+  title: string;
+  description: string;
+  iconName:
+  | 'award'
+  | 'shield-check'
+  | 'indian-rupee'
+  | 'clock'
+  | 'heart-handshake'
+  | 'wrench';
+}
+
+export const WHY_CHOOSE_US: WhyChooseUsItem[] = [
+  {
+    id: 'mechanics',
+    title: 'Experienced Mechanics',
+    description:
+      'Factory-trained technicians with over 10 years of hands-on experience across scooters, commuter bikes, and 350cc+ motorcycles.',
+    iconName: 'award',
+  },
+  {
+    id: 'parts',
+    title: 'Genuine Spare Parts',
+    description:
+      'Authentic OEM filters, 4T synthetic oils, brake pads, and cables—plus we return every replaced part for complete transparency.',
+    iconName: 'shield-check',
+  },
+  {
+    id: 'pricing',
+    title: 'Affordable Pricing',
+    description:
+      'Honest upfront rupee estimates before any wrench turns. Zero hidden workshop charges or unnecessary part swaps.',
+    iconName: 'indian-rupee',
+  },
+  {
+    id: 'quick',
+    title: 'Quick Service',
+    description:
+      'Dedicated hydraulic service bays keep turnaround fast—most periodic services and brake jobs finish the same day.',
+    iconName: 'clock',
+  },
+  {
+    id: 'satisfaction',
+    title: 'Customer Satisfaction',
+    description:
+      '4,800+ bikes and scooters serviced in Thoothukudi with road-tested quality checks and clear phone updates.',
+    iconName: 'heart-handshake',
+  },
+  {
+    id: 'care',
+    title: 'Professional Care',
+    description:
+      'Calibrated torque wrenches, digital battery diagnostics, and spotless bay cleanliness for every two-wheeler.',
+    iconName: 'wrench',
+  },
+];
+
+export interface ServicePackageItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  price: number;
+  duration: string;
+  serviceId: ServiceId;
+  featured?: boolean;
+  badge?: string;
+  features: string[];
+}
+
+export const SERVICE_PACKAGES: ServicePackageItem[] = [
+  {
+    id: 'basic-service',
+    name: 'Basic Service',
+    subtitle: 'Essential oil & safety check for daily city commuters and scooters.',
+    price: 599,
+    duration: '1.5 – 2 hrs',
+    serviceId: 'oil-change',
+    features: [
+      '4T engine oil drain & refill',
+      'Air filter cleaning & spark plug check',
+      'Front & rear brake adjustment',
+      'Chain cleaning, tension & lubrication',
+      'Tyre pressure & battery voltage check',
+    ],
+  },
+  {
+    id: 'standard-service',
+    name: 'Standard Service',
+    subtitle: 'Complete periodic maintenance for smooth mileage and crisp braking.',
+    price: 1199,
+    duration: '3 – 4 hrs',
+    serviceId: 'general-service',
+    featured: true,
+    badge: 'Most Popular',
+    features: [
+      'Everything in Basic Service',
+      'Genuine oil filter & air filter replacement',
+      'Carburetor / throttle-body cleaning',
+      'Clutch & accelerator cable lubrication',
+      'Foam wash, polish & 18-point road test',
+    ],
+  },
+  {
+    id: 'premium-service',
+    name: 'Premium Service',
+    subtitle: 'Deep mechanical overhaul & full diagnostic care for high-mileage bikes.',
+    price: 2199,
+    duration: '5 – 6 hrs',
+    serviceId: 'engine-repair',
+    badge: 'Full Care',
+    features: [
+      'Everything in Standard Service',
+      'Full synthetic 4T oil upgrade',
+      'Brake caliper servicing & fluid flush',
+      'Valve clearance (tappet) & timing inspection',
+      'Electrical harness scan & fork oil check',
+    ],
+  },
+];
+
+export interface SpecialOfferItem {
+  id: string;
+  tag: string;
+  title: string;
+  discountBadge: string;
+  description: string;
+  validity: string;
+  serviceId: ServiceId;
+}
+
+export const SPECIAL_OFFERS: SpecialOfferItem[] = [
+  {
+    id: 'offer-periodic',
+    tag: 'Seasonal Service Offer',
+    title: 'Complete Periodic Service + Free Foam Wash',
+    discountBadge: '20% OFF Labour',
+    description:
+      'Book a Standard or Premium Service this month and get 20% off workshop labour plus complimentary chain lubrication and foam wash.',
+    validity: 'Valid all week · Walk-in & online bookings',
+    serviceId: 'general-service',
+  },
+  {
+    id: 'offer-safety',
+    tag: 'Monsoon & Highway Combo',
+    title: 'Brake Safety & 4T Synthetic Oil Combo',
+    discountBadge: 'Save ₹250',
+    description:
+      'Keep stopping power sharp in wet conditions with disc/drum brake cleaning, caliper pin greasing, and fresh 4T oil change.',
+    validity: 'Applicable to scooters & motorcycles',
+    serviceId: 'brake-service',
+  },
+  {
+    id: 'offer-first-visit',
+    tag: 'First-Time Rider Offer',
+    title: 'Free 18-Point Bike Health & Battery Check',
+    discountBadge: '₹0 Inspection',
+    description:
+      'New to Pearl City Bike Care? Ride in for a complimentary battery load test, tyre tread inspection, and upfront service quote.',
+    validity: 'No obligation · Same-day slot available',
+    serviceId: 'electrical-repair',
+  },
+];
+
+export interface BeforeAfterItem {
+  id: string;
+  title: string;
+  bike: string;
+  category: string;
+  beforeImage: string;
+  afterImage: string;
+  beforeLabel: string;
+  afterLabel: string;
+  summary: string;
+}
+
+export const BEFORE_AFTER_ITEMS: BeforeAfterItem[] = [
+  {
+    id: 'chain-overhaul',
+    title: 'Drive Chain & Sprocket Restoration',
+    bike: 'Yamaha FZ-S V3',
+    category: 'General Service',
+    beforeImage: '/src/assets/images/before_chain_service.jpg',
+    afterImage: '/src/assets/images/after_chain_service.jpg',
+    beforeLabel: 'Grimy, dry chain & slack tension',
+    afterLabel: 'Degreased, tensioned & O-ring lubricated',
+    summary:
+      'Removed hardened road grit, restored correct 25mm chain slack, aligned rear axle, and applied ceramic chain lube.',
+  },
+  {
+    id: 'engine-brake-overhaul',
+    title: 'Caliper & Engine Bay Detailing',
+    bike: 'Royal Enfield Classic 350',
+    category: 'Brake Service',
+    beforeImage: '/src/assets/images/bike_engine_repair.jpg',
+    afterImage: '/src/assets/images/bike_brake_service.jpg',
+    beforeLabel: 'Oil-stained casing & glazed brake pads',
+    afterLabel: 'Torqued caliper pins & clean rotor bite',
+    summary:
+      'Replaced worn clutch & brake components with genuine OEM spares and torqued every fastener to factory specification.',
+  },
+];
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: 'faq-duration',
+    question: 'How long does bike servicing take?',
+    answer:
+      'Routine oil changes and brake adjustments take 1 to 2 hours. A full Standard periodic service typically finishes in 3 to 4 hours, while major engine or clutch overhauls are completed within 1 to 2 days depending on spare part availability.',
+  },
+  {
+    id: 'faq-parts',
+    question: 'Do you provide genuine spare parts?',
+    answer:
+      'Yes. We fit 100% genuine OEM spare parts (Honda, TVS, Hero, Bajaj, Yamaha, Suzuki, Royal Enfield) and branded 4T synthetic oils. We always show and return your old replaced parts at delivery for complete transparency.',
+  },
+  {
+    id: 'faq-booking',
+    question: 'Can I book an appointment online?',
+    answer:
+      'Yes! Use our Book Service page to reserve a preferred date and service type in under a minute. No advance online payment is required—our service advisor confirms your bay slot by phone or WhatsApp.',
+  },
+  {
+    id: 'faq-brands',
+    question: 'Which bike brands do you service?',
+    answer:
+      'We service all major Indian and global two-wheeler brands including Hero, Honda, TVS, Bajaj, Yamaha, Suzuki, Royal Enfield, KTM, and scooters like Activa, Jupiter, Access, and Ntorq.',
+  },
+  {
+    id: 'faq-status',
+    question: 'How can I check my service status?',
+    answer:
+      'Visit the Track page from the main navigation bar and enter your bike registration number (for example, TN-69-BX-4821) to view real-time repair stages (Received, In Progress, or Ready) and mechanic notes.',
+  },
+];
+
+export const REVIEWS_STORAGE_KEY = 'pearl_city_bike_care_reviews_v1';
+
+export const ESTIMATE_SESSION_KEY = 'pcbc_selected_estimate';
+
+export interface SavedEstimateData {
+  vehicleId: string;
+  vehicleLabel: string;
+  vehicleCategory: BikeCategory;
+  serviceId: ServiceId;
+  serviceTitle: string;
+  duration: string;
+  minPrice: number;
+  maxPrice: number;
+  partsEstimate: number;
+  labourEstimate: number;
+  savedAt: string;
+}
+
+export function calculateServiceEstimate(
+  vehicleId: string,
+  serviceId: ServiceId
+): SavedEstimateData {
+  const selectedVehicle =
+    VEHICLE_OPTIONS.find((v) => v.id === vehicleId) ?? VEHICLE_OPTIONS[1];
+  const compatibleServices = SERVICES.filter((s) =>
+    s.categories.includes(selectedVehicle.category)
+  );
+  const activeService =
+    compatibleServices.find((s) => s.id === serviceId) ?? compatibleServices[0];
+
+  const base =
+    selectedVehicle.category === 'scooter'
+      ? activeService.startingPriceScooter
+      : activeService.startingPriceMotorcycle;
+
+  const adjustedBase =
+    Math.round((base * selectedVehicle.multiplier) / 50) * 50;
+  const highEstimate = Math.round((adjustedBase * 1.25) / 50) * 50;
+  const partsShare = Math.round((adjustedBase * 0.6) / 50) * 50;
+  const labourShare = Math.max(150, adjustedBase - partsShare);
+
+  return {
+    vehicleId: selectedVehicle.id,
+    vehicleLabel: selectedVehicle.label,
+    vehicleCategory: selectedVehicle.category,
+    serviceId: activeService.id,
+    serviceTitle: activeService.title,
+    duration: activeService.duration,
+    minPrice: adjustedBase,
+    maxPrice: highEstimate,
+    partsEstimate: partsShare,
+    labourEstimate: labourShare,
+    savedAt: new Date().toISOString(),
+  };
+}
+
+export function saveEstimateToSession(
+  vehicleId: string,
+  serviceId: ServiceId
+): SavedEstimateData {
+  const estimateData = calculateServiceEstimate(vehicleId, serviceId);
+  try {
+    window.sessionStorage.setItem(
+      ESTIMATE_SESSION_KEY,
+      JSON.stringify(estimateData)
+    );
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+  return estimateData;
+}
+
+export function loadCustomReviews(): ReviewItem[] {
+  try {
+    const raw = window.localStorage.getItem(REVIEWS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ReviewItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomReviews(reviews: ReviewItem[]): void {
+  try {
+    window.localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
 
 /** Currency formatter for Indian Rupees (₹) */
 export function formatRupees(amount: number): string {

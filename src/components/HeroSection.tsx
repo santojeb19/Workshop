@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Clock,
   ShieldCheck,
@@ -9,7 +9,12 @@ import {
   Images,
   Star,
 } from 'lucide-react';
-import { GARAGE_CONFIG, HERO_IMAGE } from '../data/garageData';
+import { GARAGE_CONFIG, HERO_IMAGE, type ServiceId } from '../data/garageData';
+import HomeShowcase from './HomeShowcase';
+
+interface HeroSectionProps {
+  onBookService?: (serviceId: ServiceId) => void;
+}
 
 const HIGHLIGHTS = [
   {
@@ -32,8 +37,17 @@ const HIGHLIGHTS = [
   },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ onBookService }: HeroSectionProps) {
   const [imageError, setImageError] = useState(false);
+  const navigate = useNavigate();
+
+  const handleBookService = (serviceId: ServiceId) => {
+    if (onBookService) {
+      onBookService(serviceId);
+    } else {
+      navigate('/book');
+    }
+  };
 
   return (
     <section className="bg-[#141518] flex-1 flex flex-col">
@@ -182,6 +196,8 @@ export default function HeroSection() {
           </div>
         </div>
       </div>
+
+      <HomeShowcase onBookService={handleBookService} />
     </section>
   );
 }

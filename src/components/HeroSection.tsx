@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Clock,
   ShieldCheck,
@@ -9,7 +9,13 @@ import {
   Images,
   Star,
 } from 'lucide-react';
-import { GARAGE_CONFIG, HERO_IMAGE } from '../data/garageData';
+import { GARAGE_CONFIG, HERO_IMAGE, type ServiceId } from '../data/garageData';
+import { useWorkshopSettings } from '../context/WorkshopContext';
+import HomeShowcase from './HomeShowcase';
+
+interface HeroSectionProps {
+  onBookService?: (serviceId: ServiceId) => void;
+}
 
 const HIGHLIGHTS = [
   {
@@ -32,8 +38,18 @@ const HIGHLIGHTS = [
   },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ onBookService }: HeroSectionProps) {
   const [imageError, setImageError] = useState(false);
+  const navigate = useNavigate();
+  const settings = useWorkshopSettings();
+
+  const handleBookService = (serviceId: ServiceId) => {
+    if (onBookService) {
+      onBookService(serviceId);
+    } else {
+      navigate('/book');
+    }
+  };
 
   return (
     <section className="bg-[#141518] flex-1 flex flex-col">
@@ -71,7 +87,7 @@ export default function HeroSection() {
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 lg:py-24">
           <div className="max-w-2xl">
             <p className="text-sm sm:text-base font-medium text-[#F5A07A] tracking-wide mb-4">
-              {GARAGE_CONFIG.city}, {GARAGE_CONFIG.state}
+              {settings.city}, {settings.state}
               <span aria-hidden="true" className="mx-2 text-neutral-500">
                 ·
               </span>
@@ -89,7 +105,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-200 leading-relaxed max-w-xl mb-8">
-              {GARAGE_CONFIG.heroPitch}
+              {settings.heroPitch}
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -119,7 +135,7 @@ export default function HeroSection() {
                 ·
               </span>
               <span className="font-mono tabular-nums text-neutral-200">
-                {GARAGE_CONFIG.phoneDisplay}
+                {settings.phoneDisplay}
               </span>
             </div>
           </div>
@@ -135,13 +151,12 @@ export default function HeroSection() {
               return (
                 <div
                   key={item.title}
-                  className={`flex items-start gap-4 ${
-                    idx === 0
-                      ? 'md:pr-8'
-                      : idx === 1
-                        ? 'md:px-8'
-                        : 'md:pl-8'
-                  }`}
+                  className={`flex items-start gap-4 ${idx === 0
+                    ? 'md:pr-8'
+                    : idx === 1
+                      ? 'md:px-8'
+                      : 'md:pl-8'
+                    }`}
                 >
                   <div className="w-11 h-11 rounded-xl bg-[#F05A1A]/10 text-[#D84B10] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" aria-hidden="true" />
@@ -182,6 +197,8 @@ export default function HeroSection() {
           </div>
         </div>
       </div>
+
+      <HomeShowcase onBookService={handleBookService} />
     </section>
   );
 }

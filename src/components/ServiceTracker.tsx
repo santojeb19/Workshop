@@ -1,33 +1,42 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   ClipboardCheck,
   Wrench,
   CheckCircle2,
   AlertCircle,
+  BadgeCheck,
+  XCircle,
 } from 'lucide-react';
 import {
+  formatRupees,
   normalizeVehicleNumber,
-  type RepairStatus,
-  type TrackerRecord,
+  type BookingStatus,
 } from '../data/garageData';
+import { trackBookingByQuery, type TrackedBookingResult } from '../lib/api';
 
 interface ServiceTrackerProps {
-  records: TrackerRecord[];
   initialQuery: string;
 }
 
 const STAGES: {
-  id: RepairStatus;
+  id: 'Pending' | 'Approved' | 'In Progress' | 'Waiting for Spare Parts' | 'Completed';
   label: string;
   description: string;
   icon: typeof ClipboardCheck;
 }[] = [
   {
-    id: 'Received',
-    label: 'Received',
-    description: 'Checked in at bay',
+    id: 'Pending',
+    label: 'Pending',
+    description: 'Booking logged',
     icon: ClipboardCheck,
+  },
+  {
+    id: 'Approved',
+    label: 'Approved',
+    description: 'Slot confirmed',
+    icon: BadgeCheck,
   },
   {
     id: 'In Progress',
@@ -36,46 +45,69 @@ const STAGES: {
     icon: Wrench,
   },
   {
-    id: 'Ready',
-    label: 'Ready',
-    description: 'Tested for pickup',
+    id: 'Completed',
+    label: 'Completed',
+    description: 'Ready for pickup',
     icon: CheckCircle2,
   },
 ];
 
-function getStageIndex(status: RepairStatus): number {
+function getStageIndex(status: BookingStatus): number {
+  if (status === 'Waiting for Spare Parts') return 2;
   return STAGES.findIndex((s) => s.id === status);
 }
 
-export default function ServiceTracker({
-  records,
-  initialQuery,
-}: ServiceTrackerProps) {
-  const [query, setQuery] = useState(initialQuery);
-  const [activeQuery, setActiveQuery] = useState(initialQuery);
-  const [hasSearched, setHasSearched] = useState(Boolean(initialQuery));
+function formatPlate(raw: string): string {
+  if (!raw) return 'Not provided';
+  const clean = normalizeVehicleNumber(raw);
+  const match = clean.match(/^([A-Z]{2})(\d{2})([A-Z]{1,2})(\d{4})$/);
+  if (!match) return clean;
+  return `${match[1]}-${match[2]}-${match[3]}-${match[4]}`;
+}
 
-  const matchedRecord = activeQuery
-    ? records.find(
-        (r) =>
-          normalizeVehicleNumber(r.vehicleNumber) ===
-          normalizeVehicleNumber(activeQuery)
-      ) ?? null
-    : null;
+export default function ServiceTracker({ initialQuery }: ServiceTrackerProps) {
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get('q') || '';
+  const startingQuery = initialQuery || urlQuery;
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const cleaned = query.trim();
+  const [query, setQuery] = useState(startingQuery);
+  const [activeQuery, setActiveQuery] = useState(startingQuery);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [hasSearched, setHasSearched] = useState(Boolean(startingQuery));
+  const [matchedRecord, setMatchedRecord] =
+    useState<TrackedBookingResult | null>(null);
+
+  const runLookup = async (lookupText: string) => {
+    const cleaned = lookupText.trim();
     if (!cleaned) return;
     setActiveQuery(cleaned);
     setHasSearched(true);
+    setLoading(true);
+    setError('');
+    try {
+      const result = await trackBookingByQuery(cleaned);
+      setMatchedRecord(result);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to check booking status.'
+      );
+      setMatchedRecord(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const formatPlate = (raw: string): string => {
-    const clean = normalizeVehicleNumber(raw);
-    const match = clean.match(/^([A-Z]{2})(\d{2})([A-Z]{1,2})(\d{4})$/);
-    if (!match) return clean;
-    return `${match[1]}-${match[2]}-${match[3]}-${match[4]}`;
+  useEffect(() => {
+    if (startingQuery) {
+      void runLookup(startingQuery);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startingQuery]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void runLookup(query);
   };
 
   return (
@@ -86,7 +118,8 @@ export default function ServiceTracker({
             Track Your Bike Repair
           </h2>
           <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-            Enter your bike registration number to check whether your scooter or motorcycle is Received, In Progress, or Ready for pickup.
+            Enter your Booking ID (e.g. PB-2041), bike registration number, or
+            phone number to check live workshop updates.
           </p>
         </div>
 
@@ -96,7 +129,7 @@ export default function ServiceTracker({
           className="flex flex-col sm:flex-row gap-3 mb-8"
         >
           <label htmlFor="tracker-input" className="sr-only">
-            Bike registration number
+            Booking ID, bike registration number, or phone
           </label>
           <div className="relative flex-1">
             <Search
@@ -108,56 +141,87 @@ export default function ServiceTracker({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value.toUpperCase())}
-              placeholder="Enter bike number (e.g. TN-69-BX-4821)"
+              placeholder="Enter Booking ID (PB-2041) or Bike No. (TN-69-BX-4821)"
               className="w-full min-h-[52px] pl-12 pr-4 rounded-xl border border-neutral-300 bg-[#F7F7F5] focus:bg-white font-mono text-base uppercase text-[#141518] placeholder:font-sans placeholder:normal-case placeholder:text-neutral-500 focus:border-[#F05A1A] transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="min-h-[52px] px-7 py-3 rounded-xl bg-[#141518] hover:bg-[#F05A1A] text-white text-base font-bold transition-colors whitespace-nowrap shrink-0"
+            disabled={loading}
+            className="min-h-[52px] px-7 py-3 rounded-xl bg-[#141518] hover:bg-[#F05A1A] disabled:opacity-60 text-white text-base font-bold transition-colors whitespace-nowrap shrink-0"
           >
-            Check Status
+            {loading ? 'Checking...' : 'Check Status'}
           </button>
         </form>
 
         {/* Status output */}
         <div aria-live="polite">
-          {matchedRecord ? (
+          {error ? (
+            <div
+              role="alert"
+              className="rounded-2xl bg-red-50 border border-red-200 p-6 flex items-start gap-3"
+            >
+              <AlertCircle
+                className="w-5 h-5 text-red-600 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <p className="text-sm font-medium text-red-800">{error}</p>
+            </div>
+          ) : matchedRecord ? (
             <div className="rounded-2xl bg-[#F7F7F5] border border-neutral-200 p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-neutral-200">
                 <div>
                   <p className="text-sm text-neutral-500 mb-1">
-                    Job {matchedRecord.jobId}
+                    Booking {matchedRecord.bookingCode}
                     <span aria-hidden="true" className="mx-2 text-neutral-300">
                       ·
                     </span>
-                    {matchedRecord.vehicleType}
+                    {matchedRecord.bikeType}
                     <span aria-hidden="true" className="mx-2 text-neutral-300">
                       ·
                     </span>
-                    Updated {matchedRecord.updatedAt}
+                    Updated{' '}
+                    {new Date(matchedRecord.updatedAt).toLocaleString('en-IN', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
                   </p>
                   <h3 className="font-display text-2xl font-extrabold text-[#141518]">
-                    {matchedRecord.vehicleModel}
+                    {matchedRecord.bikeModel}
                   </h3>
                   <p className="font-mono text-sm font-semibold text-neutral-600 mt-0.5">
-                    {formatPlate(matchedRecord.vehicleNumber)}
+                    {matchedRecord.vehicleNumber
+                      ? formatPlate(matchedRecord.vehicleNumber)
+                      : matchedRecord.bookingCode}
                   </p>
                 </div>
 
                 <div
                   className={`inline-flex items-center gap-2 self-start sm:self-center px-4 py-2 rounded-xl text-sm font-bold ${
-                    matchedRecord.status === 'Ready'
+                    matchedRecord.status === 'Completed'
                       ? 'bg-emerald-100 text-emerald-900'
-                      : matchedRecord.status === 'In Progress'
-                        ? 'bg-[#F05A1A]/15 text-[#B53D0A]'
-                        : 'bg-neutral-200 text-[#141518]'
+                      : matchedRecord.status === 'Approved'
+                        ? 'bg-sky-100 text-sky-900'
+                        : matchedRecord.status === 'In Progress'
+                          ? 'bg-[#F05A1A]/15 text-[#B53D0A]'
+                          : matchedRecord.status === 'Waiting for Spare Parts'
+                            ? 'bg-purple-100 text-purple-900'
+                            : matchedRecord.status === 'Rejected' ||
+                                matchedRecord.status === 'Cancelled'
+                              ? 'bg-red-100 text-red-900'
+                              : 'bg-amber-100 text-amber-900'
                   }`}
                 >
-                  {matchedRecord.status === 'Ready' ? (
+                  {matchedRecord.status === 'Completed' ? (
                     <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  ) : matchedRecord.status === 'In Progress' ? (
+                  ) : matchedRecord.status === 'Approved' ? (
+                    <BadgeCheck className="w-4 h-4" aria-hidden="true" />
+                  ) : matchedRecord.status === 'In Progress' ||
+                    matchedRecord.status === 'Waiting for Spare Parts' ? (
                     <Wrench className="w-4 h-4" aria-hidden="true" />
+                  ) : matchedRecord.status === 'Rejected' ||
+                    matchedRecord.status === 'Cancelled' ? (
+                    <XCircle className="w-4 h-4" aria-hidden="true" />
                   ) : (
                     <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                   )}
@@ -165,97 +229,121 @@ export default function ServiceTracker({
                 </div>
               </div>
 
-              {/* 3-stage progress stepper */}
-              <ol
-                aria-label="Repair progress stages"
-                className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-7"
-              >
-                {STAGES.map((stage, index) => {
-                  const currentIndex = getStageIndex(matchedRecord.status);
-                  const isComplete = index < currentIndex;
-                  const isCurrent = index === currentIndex;
-                  const Icon = stage.icon;
+              {/* Progress stepper */}
+              {matchedRecord.status === 'Rejected' ||
+              matchedRecord.status === 'Cancelled' ? (
+                <div className="my-6 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-900">
+                  This booking request was marked as{' '}
+                  <strong>{matchedRecord.status}</strong>. Please call or
+                  WhatsApp the workshop to arrange an alternate slot.
+                </div>
+              ) : (
+                <ol
+                  aria-label="Repair progress stages"
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 py-7"
+                >
+                  {STAGES.map((stage, index) => {
+                    const currentIndex = getStageIndex(matchedRecord.status);
+                    const isComplete = index < currentIndex;
+                    const isCurrent = index === currentIndex;
+                    const Icon = stage.icon;
 
-                  return (
-                    <li
-                      key={stage.id}
-                      aria-current={isCurrent ? 'step' : undefined}
-                      className={`rounded-xl p-4 border transition-colors ${
-                        isCurrent
-                          ? 'bg-white border-[#F05A1A] shadow-sm'
-                          : isComplete
-                            ? 'bg-white border-emerald-200'
-                            : 'bg-neutral-100/70 border-neutral-200 text-neutral-500'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                            isCurrent
-                              ? 'bg-[#F05A1A] text-white'
-                              : isComplete
-                                ? 'bg-emerald-700 text-white'
-                                : 'bg-neutral-200 text-neutral-500'
-                          }`}
-                        >
-                          <Icon className="w-5 h-5" aria-hidden="true" />
-                        </div>
-                        <div>
-                          <p
-                            className={`font-display font-bold text-base ${
-                              isCurrent || isComplete
-                                ? 'text-[#141518]'
-                                : 'text-neutral-500'
+                    return (
+                      <li
+                        key={stage.id}
+                        aria-current={isCurrent ? 'step' : undefined}
+                        className={`rounded-xl p-4 border transition-colors ${
+                          isCurrent
+                            ? 'bg-white border-[#F05A1A] shadow-sm'
+                            : isComplete
+                              ? 'bg-white border-emerald-200'
+                              : 'bg-neutral-100/70 border-neutral-200 text-neutral-500'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                              isCurrent
+                                ? 'bg-[#F05A1A] text-white'
+                                : isComplete
+                                  ? 'bg-emerald-700 text-white'
+                                  : 'bg-neutral-200 text-neutral-500'
                             }`}
                           >
-                            {stage.label}
-                          </p>
-                          <p className="text-xs text-neutral-500">
-                            {isComplete
-                              ? 'Completed'
-                              : isCurrent
-                                ? 'Current stage'
-                                : stage.description}
-                          </p>
+                            <Icon className="w-5 h-5" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <p
+                              className={`font-display font-bold text-base ${
+                                isCurrent || isComplete
+                                  ? 'text-[#141518]'
+                                  : 'text-neutral-500'
+                              }`}
+                            >
+                              {stage.label}
+                            </p>
+                            <p className="text-xs text-neutral-500">
+                              {isComplete
+                                ? 'Completed'
+                                : isCurrent
+                                  ? 'Current stage'
+                                  : stage.description}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
 
               {/* Details & mechanic note */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-5 border-t border-neutral-200 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-5 border-t border-neutral-200 text-sm">
                 <div>
                   <p className="text-neutral-500 mb-0.5">Service</p>
                   <p className="font-semibold text-[#141518]">
-                    {matchedRecord.service}
+                    {matchedRecord.serviceTitle}
                   </p>
                 </div>
                 <div>
-                  <p className="text-neutral-500 mb-0.5">Assigned Bay</p>
+                  <p className="text-neutral-500 mb-0.5">Assigned Bay &amp; Mechanic</p>
                   <p className="font-semibold text-[#141518]">
                     {matchedRecord.bay}
+                    {matchedRecord.assignedMechanicName
+                      ? ` · ${matchedRecord.assignedMechanicName}`
+                      : ''}
                   </p>
                 </div>
                 <div>
-                  <p className="text-neutral-500 mb-0.5">Estimated Delivery</p>
+                  <p className="text-neutral-500 mb-0.5">Appointment</p>
                   <p className="font-semibold text-[#141518]">
-                    {matchedRecord.estimatedReady}
+                    {matchedRecord.bookingDate} · {matchedRecord.preferredTime}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-neutral-500 mb-0.5">
+                    {matchedRecord.status === 'Completed'
+                      ? 'Final Service Amount'
+                      : 'Estimated Range'}
+                  </p>
+                  <p className="font-mono font-semibold text-[#141518]">
+                    {matchedRecord.status === 'Completed'
+                      ? formatRupees(matchedRecord.finalPrice)
+                      : `${formatRupees(matchedRecord.estimatedMinPrice)} – ${formatRupees(matchedRecord.estimatedMaxPrice)}`}
                   </p>
                 </div>
               </div>
 
               <div className="mt-5 pt-5 border-t border-neutral-200">
                 <p className="text-xs font-semibold text-neutral-500 mb-1">
-                  Mechanic Update
+                  Workshop Update
                 </p>
                 <p className="text-sm sm:text-base text-[#141518] leading-relaxed">
                   {matchedRecord.mechanicNote}
                 </p>
               </div>
             </div>
-          ) : hasSearched ? (
+          ) : hasSearched && !loading ? (
             <div
               role="status"
               className="rounded-2xl bg-[#F7F7F5] border border-neutral-200 p-6 flex items-start gap-3"
@@ -266,11 +354,12 @@ export default function ServiceTracker({
               />
               <div>
                 <p className="font-semibold text-[#141518]">
-                  No active job found for{' '}
-                  <span className="font-mono">{formatPlate(activeQuery)}</span>
+                  No booking found for{' '}
+                  <span className="font-mono">{activeQuery}</span>
                 </p>
                 <p className="text-sm text-neutral-600 mt-1">
-                  Double-check your registration number or try one of the sample numbers above.
+                  Double-check your Booking ID (e.g. PB-2041), bike registration
+                  number, or registered mobile number.
                 </p>
               </div>
             </div>

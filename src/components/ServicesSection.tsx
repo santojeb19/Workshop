@@ -20,6 +20,7 @@ import {
 type FilterMode = 'all' | 'scooter' | 'motorcycle';
 
 interface ServicesSectionProps {
+  services?: ServiceItem[];
   onSelectService: (serviceId: ServiceId, mode: 'estimate' | 'book') => void;
 }
 
@@ -41,11 +42,12 @@ function ServiceIcon({ name }: { name: ServiceItem['iconName'] }) {
 }
 
 export default function ServicesSection({
+  services = SERVICES,
   onSelectService,
 }: ServicesSectionProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
 
-  const visibleServices = SERVICES.filter((service) => {
+  const visibleServices = services.filter((service) => {
     if (filter === 'all') return true;
     return service.categories.includes(filter);
   });
@@ -101,11 +103,10 @@ export default function ServicesSection({
                 key={option.id}
                 type="button"
                 onClick={() => setFilter(option.id)}
-                className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
-                  filter === option.id
-                    ? 'bg-[#141518] text-white shadow-sm'
-                    : 'text-neutral-700 hover:text-[#141518]'
-                }`}
+                className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${filter === option.id
+                  ? 'bg-[#141518] text-white shadow-sm'
+                  : 'text-neutral-700 hover:text-[#141518]'
+                  }`}
               >
                 {option.label}
               </button>

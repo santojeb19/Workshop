@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { GARAGE_CONFIG } from '../data/garageData';
+import { useWorkshopSettings } from '../context/WorkshopContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/services', label: 'Services', end: false },
   { to: '/estimate', label: 'Estimate', end: false },
   { to: '/track', label: 'Track', end: false },
+  { to: '/enquiry', label: 'Enquiry', end: false },
   { to: '/contact', label: 'Contact', end: false },
 ];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const settings = useWorkshopSettings();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -28,7 +30,7 @@ export default function Navbar() {
           onClick={() => setMenuOpen(false)}
           className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-[#F05A1A] transition-colors"
         >
-          {GARAGE_CONFIG.name}
+          {settings.name}
         </Link>
 
         {/* Zone 2: Desktop & tablet navigation links */}
@@ -42,10 +44,9 @@ export default function Navbar() {
               to={link.to}
               end={link.end}
               className={({ isActive }) =>
-                `whitespace-nowrap shrink-0 transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-[#F05A1A] after:transition-all after:duration-200 ${
-                  isActive
-                    ? 'text-white font-semibold after:w-full'
-                    : 'text-neutral-300 hover:text-white after:w-0 hover:after:w-full'
+                `whitespace-nowrap shrink-0 transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-[#F05A1A] after:transition-all after:duration-200 ${isActive
+                  ? 'text-white font-semibold after:w-full'
+                  : 'text-neutral-300 hover:text-white after:w-0 hover:after:w-full'
                 }`
               }
             >
@@ -59,10 +60,9 @@ export default function Navbar() {
           <NavLink
             to="/book"
             className={({ isActive }) =>
-              `hidden md:inline-flex items-center justify-center px-4 lg:px-5 py-2.5 rounded-xl text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
-                isActive
-                  ? 'bg-[#D84B10] ring-2 ring-white/40 shadow-sm'
-                  : 'bg-[#F05A1A] hover:bg-[#D84B10]'
+              `hidden md:inline-flex items-center justify-center px-4 lg:px-5 py-2.5 rounded-xl text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${isActive
+                ? 'bg-[#D84B10] ring-2 ring-white/40 shadow-sm'
+                : 'bg-[#F05A1A] hover:bg-[#D84B10]'
               }`
             }
           >
@@ -97,10 +97,9 @@ export default function Navbar() {
                   end={link.end}
                   onClick={() => setMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center min-h-[44px] px-3 rounded-xl text-base font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[#F05A1A]/15 text-white font-semibold border-l-2 border-[#F05A1A]'
-                        : 'text-neutral-200 hover:bg-white/10 hover:text-white'
+                    `flex items-center min-h-[44px] px-3 rounded-xl text-base font-medium transition-colors ${isActive
+                      ? 'bg-[#F05A1A]/15 text-white font-semibold border-l-2 border-[#F05A1A]'
+                      : 'text-neutral-200 hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
@@ -113,10 +112,9 @@ export default function Navbar() {
             to="/book"
             onClick={() => setMenuOpen(false)}
             className={({ isActive }) =>
-              `mt-3 w-full min-h-[48px] inline-flex items-center justify-center rounded-xl text-white text-base font-semibold transition-all ${
-                isActive
-                  ? 'bg-[#D84B10] ring-2 ring-white/40'
-                  : 'bg-[#F05A1A] hover:bg-[#D84B10]'
+              `mt-3 w-full min-h-[48px] inline-flex items-center justify-center rounded-xl text-white text-base font-semibold transition-all ${isActive
+                ? 'bg-[#D84B10] ring-2 ring-white/40'
+                : 'bg-[#F05A1A] hover:bg-[#D84B10]'
               }`
             }
           >

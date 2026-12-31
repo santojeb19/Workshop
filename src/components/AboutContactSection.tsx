@@ -10,18 +10,18 @@ import {
   Images,
   Star,
 } from 'lucide-react';
-import { GARAGE_CONFIG, buildWhatsAppUrl } from '../data/garageData';
-
-const EXACT_WORKSHOP_ADDRESS =
-  '61/7E, Mahal Rd, TMC Colony, Ezhil Nagar, Thoothukudi, Tamil Nadu 628002, India';
-
-const GOOGLE_MAPS_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(EXACT_WORKSHOP_ADDRESS)}&z=16&output=embed`;
-
-const OPEN_IN_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(EXACT_WORKSHOP_ADDRESS)}`;
-
-const GET_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(EXACT_WORKSHOP_ADDRESS)}`;
+import { GARAGE_CONFIG } from '../data/garageData';
+import {
+  buildWhatsAppLink,
+  useWorkshopSettings,
+} from '../context/WorkshopContext';
 
 export default function AboutContactSection() {
+  const settings = useWorkshopSettings();
+  const exactAddress = `${settings.addressLine1}, ${settings.addressLine2}`;
+  const GOOGLE_MAPS_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(exactAddress)}&z=16&output=embed`;
+  const OPEN_IN_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(exactAddress)}`;
+  const GET_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(exactAddress)}`;
 
   return (
     <section className="bg-[#141518] text-white pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 flex-1">
@@ -69,17 +69,11 @@ export default function AboutContactSection() {
                   />
                   <div>
                     <p className="font-semibold text-white">
-                      {GARAGE_CONFIG.addressLine1}
+                      {settings.addressLine1}
                     </p>
                     <p className="text-neutral-300">
-                      {GARAGE_CONFIG.addressLine2}
-                      {GARAGE_CONFIG.pincode ? ` – ${GARAGE_CONFIG.pincode}` : ''}
+                      {settings.addressLine2}
                     </p>
-                    {GARAGE_CONFIG.landmark && (
-                      <p className="text-sm text-neutral-400 mt-0.5">
-                        {GARAGE_CONFIG.landmark}
-                      </p>
-                    )}
                   </div>
                 </div>
 
@@ -89,7 +83,7 @@ export default function AboutContactSection() {
                     aria-hidden="true"
                   />
                   <div className="space-y-1">
-                    {GARAGE_CONFIG.hours.map((row) => (
+                    {settings.hours.map((row) => (
                       <p key={row.label} className="text-neutral-200">
                         <span className="font-semibold text-white">
                           {row.label}:
@@ -106,10 +100,10 @@ export default function AboutContactSection() {
                     aria-hidden="true"
                   />
                   <a
-                    href={`tel:${GARAGE_CONFIG.phoneHref}`}
+                    href={`tel:${settings.phoneHref}`}
                     className="font-mono tabular-nums text-white hover:text-[#F5A07A] transition-colors"
                   >
-                    {GARAGE_CONFIG.phoneDisplay}
+                    {settings.phoneDisplay}
                   </a>
                 </div>
 
@@ -119,10 +113,10 @@ export default function AboutContactSection() {
                     aria-hidden="true"
                   />
                   <a
-                    href={`mailto:${GARAGE_CONFIG.email}`}
+                    href={`mailto:${settings.email}`}
                     className="text-neutral-200 hover:text-[#F5A07A] transition-colors"
                   >
-                    {GARAGE_CONFIG.email}
+                    {settings.email}
                   </a>
                 </div>
               </address>
@@ -130,14 +124,14 @@ export default function AboutContactSection() {
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <a
-                href={`tel:${GARAGE_CONFIG.phoneHref}`}
+                href={`tel:${settings.phoneHref}`}
                 className="min-h-[48px] px-5 py-3 rounded-xl bg-[#F05A1A] hover:bg-[#D84B10] text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
                 Call Workshop
               </a>
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppLink(settings)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[48px] px-5 py-3 rounded-xl bg-[#1F7A4D] hover:bg-[#18633E] text-white font-semibold inline-flex items-center justify-center gap-2 transition-colors"
@@ -169,7 +163,7 @@ export default function AboutContactSection() {
           <div className="lg:col-span-7 flex flex-col">
             <div className="relative w-full h-[360px] sm:h-[420px] lg:flex-1 lg:min-h-[440px] rounded-2xl overflow-hidden border border-white/10 bg-[#1E2025]">
               <iframe
-                title={`${GARAGE_CONFIG.name} — ${EXACT_WORKSHOP_ADDRESS}`}
+                title={`${settings.name} — ${exactAddress}`}
                 src={GOOGLE_MAPS_EMBED_URL}
                 className="w-full h-full border-0"
                 allowFullScreen
@@ -179,7 +173,7 @@ export default function AboutContactSection() {
             </div>
             <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <p className="text-xs text-neutral-400">
-                {EXACT_WORKSHOP_ADDRESS}
+                {exactAddress}
               </p>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <a

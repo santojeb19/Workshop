@@ -3,19 +3,23 @@ import { ArrowRight, Calculator, Clock, Info } from 'lucide-react';
 import {
   SERVICES,
   VEHICLE_OPTIONS,
+  calculateServiceEstimate,
   formatRupees,
   type ServiceId,
+  type ServiceItem,
 } from '../data/garageData';
 
 interface PriceEstimatorProps {
+  services?: ServiceItem[];
   vehicleId: string;
   serviceId: ServiceId;
   onVehicleChange: (vehicleId: string) => void;
   onServiceChange: (serviceId: ServiceId) => void;
-  onBookEstimate: () => void;
+  onBookEstimate: (vehicleId: string, serviceId: ServiceId) => void;
 }
 
 export default function PriceEstimator({
+  services = SERVICES,
   vehicleId,
   serviceId,
   onVehicleChange,
@@ -28,33 +32,28 @@ export default function PriceEstimator({
   );
 
   const compatibleServices = useMemo(
-    () => SERVICES.filter((s) => s.categories.includes(selectedVehicle.category)),
-    [selectedVehicle.category]
+    () => services.filter((s) => s.categories.includes(selectedVehicle.category)),
+    [services, selectedVehicle.category]
   );
 
   const activeService = useMemo(() => {
     const match = compatibleServices.find((s) => s.id === serviceId);
-    return match ?? compatibleServices[0];
+    return match ?? compatibleServices[0] ?? SERVICES[0];
   }, [compatibleServices, serviceId]);
 
   const estimate = useMemo(() => {
-    const base =
-      selectedVehicle.category === 'scooter'
-        ? activeService.startingPriceScooter
-        : activeService.startingPriceMotorcycle;
-
-    const adjustedBase = Math.round((base * selectedVehicle.multiplier) / 50) * 50;
-    const highEstimate = Math.round((adjustedBase * 1.25) / 50) * 50;
-    const partsShare = Math.round((adjustedBase * 0.6) / 50) * 50;
-    const labourShare = Math.max(150, adjustedBase - partsShare);
-
+    const calculated = calculateServiceEstimate(
+      selectedVehicle.id,
+      activeService.id,
+      services
+    );
     return {
-      low: adjustedBase,
-      high: highEstimate,
-      parts: partsShare,
-      labour: labourShare,
+      low: calculated.minPrice,
+      high: calculated.maxPrice,
+      parts: calculated.partsEstimate,
+      labour: calculated.labourEstimate,
     };
-  }, [activeService, selectedVehicle]);
+  }, [activeService.id, selectedVehicle.id, services]);
 
   return (
     <section className="bg-[#141518] text-white py-12 sm:py-16 lg:py-20 flex-1 flex items-center">
@@ -169,7 +168,9 @@ export default function PriceEstimator({
 
             <button
               type="button"
-              onClick={onBookEstimate}
+              onClick={() =>
+                onBookEstimate(selectedVehicle.id, activeService.id)
+              }
               className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#F05A1A] hover:bg-[#D84B10] text-white text-base font-bold inline-flex items-center justify-center gap-2 transition-colors"
             >
               Book {activeService.title}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -14,33 +14,51 @@ import BookingSection from './components/BookingSection';
 import ServiceTracker from './components/ServiceTracker';
 import GallerySection from './components/GallerySection';
 import ReviewsSection from './components/ReviewsSection';
+import EnquirySection from './components/EnquirySection';
 import AboutContactSection from './components/AboutContactSection';
 import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
+import FloatingActions from './components/FloatingActions';
+import AdminLoginPage from './components/admin/AdminLoginPage';
+import AdminDashboard from './components/admin/AdminDashboard';
 import {
-  INITIAL_TRACKER_RECORDS,
-  normalizeVehicleNumber,
+  GARAGE_CONFIG,
+  SERVICES,
+  saveEstimateToSession,
   type ServiceId,
-  type TrackerRecord,
+  type ServiceItem,
+  type WorkshopSettings,
 } from './data/garageData';
-
-const STORAGE_KEY = 'pearl_city_bike_care_bookings_v1';
-
-function loadStoredBookings(): TrackerRecord[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as TrackerRecord[]) : [];
-  } catch {
-    return [];
-  }
-}
+import {
+  fetchPublicServices,
+  fetchPublicSettings,
+  type AdminUser,
+} from './lib/api';
+import { WorkshopSettingsContext } from './context/WorkshopContext';
 
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const mainRef = useRef<HTMLElement>(null);
+
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  // Live services & settings synced from backend SQLite
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES);
+  const [workshopSettings, setWorkshopSettings] = useState<WorkshopSettings>({
+    name: GARAGE_CONFIG.name,
+    city: GARAGE_CONFIG.city,
+    state: GARAGE_CONFIG.state,
+    tagline: GARAGE_CONFIG.tagline,
+    heroPitch: GARAGE_CONFIG.heroPitch,
+    phoneDisplay: GARAGE_CONFIG.phoneDisplay,
+    phoneHref: GARAGE_CONFIG.phoneHref,
+    whatsappNumber: GARAGE_CONFIG.whatsappNumber,
+    email: GARAGE_CONFIG.email,
+    addressLine1: GARAGE_CONFIG.addressLine1,
+    addressLine2: GARAGE_CONFIG.addressLine2,
+    hours: GARAGE_CONFIG.hours,
+  });
 
   // Shared selection between Services, Price Estimator, and Booking Form
   const [selectedVehicleId, setSelectedVehicleId] =
@@ -48,15 +66,42 @@ export default function App() {
   const [selectedServiceId, setSelectedServiceId] =
     useState<ServiceId>('oil-change');
 
-  // Tracker records: user bookings persisted in localStorage + editable sample jobs
-  const [customBookings, setCustomBookings] = useState<TrackerRecord[]>(() =>
-    loadStoredBookings()
-  );
+  // Tracker focus query when redirected from /book
   const [trackerFocusPlate, setTrackerFocusPlate] = useState<string>('');
   const [trackerRevision, setTrackerRevision] = useState<number>(0);
 
+  // Authenticated admin user state (verified via HttpOnly cookie on /api/admin/me)
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+
   // Google Maps demo key quota notice state
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
+
+  const refreshServices = useCallback(async () => {
+    try {
+      const liveServices = await fetchPublicServices();
+      if (Array.isArray(liveServices) && liveServices.length > 0) {
+        setServices(liveServices);
+      }
+    } catch {
+      // Keep default SERVICES if backend is temporarily unreachable
+    }
+  }, []);
+
+  const refreshSettings = useCallback(async () => {
+    try {
+      const liveSettings = await fetchPublicSettings();
+      if (liveSettings && liveSettings.name) {
+        setWorkshopSettings(liveSettings);
+      }
+    } catch {
+      // Keep default settings if backend is unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshServices();
+    void refreshSettings();
+  }, [refreshServices, refreshSettings]);
 
   useEffect(() => {
     const handleQuotaExceeded = () => {
@@ -68,53 +113,58 @@ export default function App() {
     };
   }, []);
 
-  const allTrackerRecords: TrackerRecord[] = [
-    ...customBookings,
-    ...INITIAL_TRACKER_RECORDS.filter(
-      (sample) =>
-        !customBookings.some(
-          (custom) =>
-            normalizeVehicleNumber(custom.vehicleNumber) ===
-            normalizeVehicleNumber(sample.vehicleNumber)
-        )
-    ),
-  ];
+  const startEstimateSignInFlow = (
+    vehicleId: string,
+    serviceId: ServiceId
+  ) => {
+    saveEstimateToSession(vehicleId, serviceId, services);
+    window.location.href = '/signin.html';
+  };
 
   const handleSelectService = (
     serviceId: ServiceId,
     mode: 'estimate' | 'book'
   ) => {
     setSelectedServiceId(serviceId);
-    navigate(mode === 'estimate' ? '/estimate' : '/book');
+    if (mode === 'estimate') {
+      navigate('/estimate');
+      return;
+    }
+    startEstimateSignInFlow(selectedVehicleId, serviceId);
   };
 
-  const handleBookingCreated = (newRecord: TrackerRecord) => {
-    setCustomBookings((prev) => {
-      const updated = [
-        newRecord,
-        ...prev.filter(
-          (item) =>
-            normalizeVehicleNumber(item.vehicleNumber) !==
-            normalizeVehicleNumber(newRecord.vehicleNumber)
-        ),
-      ];
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore storage quota errors gracefully
-      }
-      return updated;
-    });
-  };
-
-  const handleTrackVehicle = (vehicleNumber: string) => {
-    setTrackerFocusPlate(vehicleNumber);
+  const handleTrackVehicle = (queryValue: string) => {
+    setTrackerFocusPlate(queryValue);
     setTrackerRevision((prev) => prev + 1);
-    navigate('/track');
+    navigate(`/track?q=${encodeURIComponent(queryValue)}`);
   };
+
+  if (isAdminRoute) {
+    return (
+      <Routes location={location}>
+        <Route
+          path="/admin"
+          element={<AdminLoginPage onLoginSuccess={setAdminUser} />}
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminDashboard
+              adminUser={adminUser}
+              onAdminUserChange={setAdminUser}
+              onServicesUpdated={() => void refreshServices()}
+              onSettingsUpdated={(next) => setWorkshopSettings(next)}
+            />
+          }
+        />
+        <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141518]">
+    <WorkshopSettingsContext.Provider value={workshopSettings}>
+      <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#141518]">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
@@ -153,20 +203,37 @@ export default function App() {
           className="page-transition flex-1 flex flex-col"
         >
           <Routes location={location}>
-            <Route path="/" element={<HeroSection />} />
+            <Route
+              path="/"
+              element={
+                <HeroSection
+                  onBookService={(serviceId) =>
+                    handleSelectService(serviceId, 'book')
+                  }
+                />
+              }
+            />
             <Route
               path="/services"
-              element={<ServicesSection onSelectService={handleSelectService} />}
+              element={
+                <ServicesSection
+                  services={services}
+                  onSelectService={handleSelectService}
+                />
+              }
             />
             <Route
               path="/estimate"
               element={
                 <PriceEstimator
+                  services={services}
                   vehicleId={selectedVehicleId}
                   serviceId={selectedServiceId}
                   onVehicleChange={setSelectedVehicleId}
                   onServiceChange={setSelectedServiceId}
-                  onBookEstimate={() => navigate('/book')}
+                  onBookEstimate={(vId, sId) =>
+                    startEstimateSignInFlow(vId, sId)
+                  }
                 />
               }
             />
@@ -174,11 +241,11 @@ export default function App() {
               path="/book"
               element={
                 <BookingSection
+                  services={services}
                   selectedVehicleId={selectedVehicleId}
                   selectedServiceId={selectedServiceId}
                   onVehicleChange={setSelectedVehicleId}
                   onServiceChange={setSelectedServiceId}
-                  onBookingCreated={handleBookingCreated}
                   onTrackVehicle={handleTrackVehicle}
                 />
               }
@@ -188,13 +255,13 @@ export default function App() {
               element={
                 <ServiceTracker
                   key={trackerRevision}
-                  records={allTrackerRecords}
                   initialQuery={trackerFocusPlate}
                 />
               }
             />
             <Route path="/gallery" element={<GallerySection />} />
             <Route path="/reviews" element={<ReviewsSection />} />
+            <Route path="/enquiry" element={<EnquirySection />} />
             <Route path="/contact" element={<AboutContactSection />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -203,7 +270,10 @@ export default function App() {
 
       <Footer />
 
+      <FloatingActions />
+
       <MobileStickyBar />
-    </div>
+      </div>
+    </WorkshopSettingsContext.Provider>
   );
 }

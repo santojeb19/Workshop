@@ -66,30 +66,164 @@ export const HERO_IMAGE = '/src/assets/images/hero_bike_workshop.jpg';
 
 export type BikeCategory = 'scooter' | 'motorcycle';
 
-export type ServiceId =
-  | 'engine-repair'
-  | 'oil-change'
-  | 'brake-service'
-  | 'electrical-repair'
-  | 'general-service'
-  | 'tyre-replacement';
+export type ServiceId = string;
+
+export type BookingStatus =
+  | 'Pending'
+  | 'Approved'
+  | 'In Progress'
+  | 'Waiting for Spare Parts'
+  | 'Completed'
+  | 'Cancelled'
+  | 'Rejected';
+
+export type PaymentStatus = 'Paid' | 'Partially Paid' | 'Unpaid';
+export type PaymentMethod = 'Cash' | 'UPI' | 'Card' | 'Online';
+
+export interface BookingRecord {
+  id: number;
+  bookingCode: string;
+  customerId: number | null;
+  customerName: string;
+  phone: string;
+  email: string;
+  customerAddress: string;
+  vehicleNumber: string;
+  bikeBrand: string;
+  bikeType: string;
+  bikeCategory: BikeCategory;
+  bikeModel: string;
+  manufacturingYear: string;
+  kilometresDriven: string;
+  serviceId: string;
+  serviceTitle: string;
+  additionalProblems: string;
+  estimatedMinPrice: number;
+  estimatedMaxPrice: number;
+  finalPrice: number;
+  bookingDate: string;
+  preferredTime: string;
+  notes: string;
+  internalNotes: string;
+  assignedMechanicId: number | null;
+  assignedMechanicName: string;
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  bay: string;
+  mechanicNote: string;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MechanicRecord {
+  id: number;
+  name: string;
+  profilePhoto: string;
+  phone: string;
+  email: string;
+  specialization: string;
+  experienceYears: number;
+  availability: 'Available' | 'Busy' | 'On Leave' | 'Inactive' | string;
+  isActive: boolean;
+  assignedCount?: number;
+  activeCount?: number;
+  completedCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InventoryPart {
+  id: number;
+  partCode: string;
+  name: string;
+  category: string;
+  brand: string;
+  purchasePrice: number;
+  sellingPrice: number;
+  quantity: number;
+  minStock: number;
+  supplierName: string;
+  lastUpdated: string;
+  createdAt: string;
+  isLowStock: boolean;
+}
+
+export interface PaymentRecord {
+  id: number;
+  invoiceNumber: string;
+  bookingId: number;
+  bookingCode?: string;
+  bikeModel?: string;
+  vehicleNumber?: string;
+  phone?: string;
+  customerId: number | null;
+  customerName: string;
+  serviceDescription: string;
+  serviceAmount: number;
+  partsCharges: number;
+  labourCharges: number;
+  discount: number;
+  finalPayable: number;
+  amountPaid: number;
+  remainingBalance: number;
+  paymentDate: string;
+  paymentMethod: PaymentMethod | string;
+  paymentStatus: PaymentStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExpenseRecord {
+  id: number;
+  category: string;
+  description: string;
+  amount: number;
+  expenseDate: string;
+  paymentMethod: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkshopSettings {
+  name: string;
+  city: string;
+  state: string;
+  tagline: string;
+  heroPitch: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  whatsappNumber: string;
+  email: string;
+  addressLine1: string;
+  addressLine2: string;
+  hours: {
+    label: string;
+    time: string;
+  }[];
+}
 
 export interface ServiceItem {
   id: ServiceId;
   title: string;
+  category?: string;
   shortDescription: string;
   categories: BikeCategory[];
   startingPriceScooter: number;
   startingPriceMotorcycle: number;
   duration: string;
   includes: string[];
+  requiredParts?: string[];
+  imageUrl?: string;
+  isActive?: boolean;
   iconName:
-  | 'settings'
-  | 'droplets'
-  | 'disc'
-  | 'zap'
-  | 'wrench'
-  | 'circle-dot';
+    | 'settings'
+    | 'droplets'
+    | 'disc'
+    | 'zap'
+    | 'wrench'
+    | 'circle-dot';
 }
 
 export const SERVICES: ServiceItem[] = [
@@ -660,15 +794,18 @@ export interface SavedEstimateData {
 
 export function calculateServiceEstimate(
   vehicleId: string,
-  serviceId: ServiceId
+  serviceId: ServiceId,
+  servicesList: ServiceItem[] = SERVICES
 ): SavedEstimateData {
   const selectedVehicle =
     VEHICLE_OPTIONS.find((v) => v.id === vehicleId) ?? VEHICLE_OPTIONS[1];
-  const compatibleServices = SERVICES.filter((s) =>
+  const compatibleServices = servicesList.filter((s) =>
     s.categories.includes(selectedVehicle.category)
   );
   const activeService =
-    compatibleServices.find((s) => s.id === serviceId) ?? compatibleServices[0];
+    compatibleServices.find((s) => s.id === serviceId) ??
+    compatibleServices[0] ??
+    SERVICES[0];
 
   const base =
     selectedVehicle.category === 'scooter'
@@ -698,9 +835,14 @@ export function calculateServiceEstimate(
 
 export function saveEstimateToSession(
   vehicleId: string,
-  serviceId: ServiceId
+  serviceId: ServiceId,
+  servicesList: ServiceItem[] = SERVICES
 ): SavedEstimateData {
-  const estimateData = calculateServiceEstimate(vehicleId, serviceId);
+  const estimateData = calculateServiceEstimate(
+    vehicleId,
+    serviceId,
+    servicesList
+  );
   try {
     window.sessionStorage.setItem(
       ESTIMATE_SESSION_KEY,

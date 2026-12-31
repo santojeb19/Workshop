@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { GARAGE_CONFIG } from '../data/garageData';
+import { useWorkshopSettings } from '../context/WorkshopContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -15,6 +15,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const settings = useWorkshopSettings();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -29,7 +30,7 @@ export default function Navbar() {
           onClick={() => setMenuOpen(false)}
           className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-[#F05A1A] transition-colors"
         >
-          {GARAGE_CONFIG.name}
+          {settings.name}
         </Link>
 
         {/* Zone 2: Desktop & tablet navigation links */}

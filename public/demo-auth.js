@@ -1,8 +1,6 @@
 (function () {
   'use strict';
 
-  var SESSION_KEY = 'pcbc_demo_session';
-  var ACCOUNTS_KEY = 'pcbc_demo_accounts';
   var ESTIMATE_KEY = 'pcbc_selected_estimate';
 
   var DEFAULT_ESTIMATE = {
@@ -16,29 +14,29 @@
     maxPrice: 1000,
   };
 
-  function getSession() {
-    try {
-      var raw = window.sessionStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_err) {
-      return null;
-    }
-  }
-
-  function saveSession(sessionObj) {
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-    } catch (_err) {
-      // Ignore storage errors gracefully
-    }
-  }
-
-  function clearSession() {
-    try {
-      window.sessionStorage.removeItem(SESSION_KEY);
-    } catch (_err) {
-      // Ignore storage errors gracefully
-    }
+  function apiFetch(url, options) {
+    var opts = Object.assign(
+      {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      },
+      options || {}
+    );
+    return fetch(url, opts).then(function (res) {
+      return res
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (data) {
+          if (!res.ok) {
+            throw new Error(
+              (data && data.error) || 'Request failed (' + res.status + ')'
+            );
+          }
+          return data;
+        });
+    });
   }
 
   function getStoredEstimate() {
@@ -64,28 +62,6 @@
       }).format(Number(amount) || 0);
     } catch (_err) {
       return '₹' + String(amount || 0);
-    }
-  }
-
-  function getDemoAccounts() {
-    try {
-      var raw = window.sessionStorage.getItem(ACCOUNTS_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_err) {
-      return [];
-    }
-  }
-
-  function saveDemoAccount(account) {
-    var accounts = getDemoAccounts().filter(function (acc) {
-      return acc.email.toLowerCase() !== account.email.toLowerCase();
-    });
-    accounts.push(account);
-    try {
-      window.sessionStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-    } catch (_err) {
-      // Ignore storage errors gracefully
     }
   }
 
@@ -166,26 +142,33 @@
     var passwordInput = document.getElementById('signin-password');
     var emailError = document.getElementById('signin-email-error');
     var passwordError = document.getElementById('signin-password-error');
+    var submitBtn = form.querySelector('button[type="submit"]');
     var existingSessionBanner = document.getElementById(
       'existing-session-banner'
     );
     var existingSessionEmail = document.getElementById('existing-session-email');
     var logoutExistingBtn = document.getElementById('existing-logout-btn');
 
-    var activeSession = getSession();
-    if (activeSession && activeSession.email && existingSessionBanner) {
-      existingSessionBanner.classList.remove('hidden');
-      if (existingSessionEmail) {
-        existingSessionEmail.textContent = activeSession.email;
-      }
-    }
+    apiFetch('/api/auth/me')
+      .then(function (data) {
+        if (data && data.user && data.user.email && existingSessionBanner) {
+          existingSessionBanner.classList.remove('hidden');
+          if (existingSessionEmail) {
+            existingSessionEmail.textContent = data.user.email;
+          }
+        }
+      })
+      .catch(function () {});
 
     if (logoutExistingBtn) {
       logoutExistingBtn.addEventListener('click', function () {
-        clearSession();
-        if (existingSessionBanner) {
-          existingSessionBanner.classList.add('hidden');
-        }
+        apiFetch('/api/auth/logout', { method: 'POST' })
+          .then(function () {
+            if (existingSessionBanner) {
+              existingSessionBanner.classList.add('hidden');
+            }
+          })
+          .catch(function () {});
       });
     }
 
@@ -227,28 +210,31 @@
 
       if (!valid) return;
 
-      var accounts = getDemoAccounts();
-      var matchedAccount = accounts.find(function (acc) {
-        return acc.email.toLowerCase() === email.toLowerCase();
-      });
-
-      if (matchedAccount && matchedAccount.password !== password) {
-        setFieldError(
-          passwordInput,
-          passwordError,
-          'Incorrect demo password for this session account. Use Forgot Password if needed.'
-        );
-        return;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing In...';
       }
 
-      saveSession({
-        email: email,
-        name: matchedAccount ? matchedAccount.fullName : '',
-        mobile: matchedAccount ? matchedAccount.mobile : '',
-        signedInAt: new Date().toISOString(),
-      });
-
-      window.location.href = '/booking.html';
+      apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email, password: password }),
+      })
+        .then(function () {
+          window.location.href = '/booking.html';
+        })
+        .catch(function (err) {
+          setFieldError(
+            passwordInput,
+            passwordError,
+            err.message || 'Sign in failed. Please check your credentials.'
+          );
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In';
+          }
+        });
     });
   }
 
@@ -264,6 +250,7 @@
     var emailInput = document.getElementById('signup-email');
     var passwordInput = document.getElementById('signup-password');
     var confirmInput = document.getElementById('signup-confirm');
+    var submitBtn = form.querySelector('button[type="submit"]');
 
     var nameError = document.getElementById('signup-name-error');
     var mobileError = document.getElementById('signup-mobile-error');
@@ -329,24 +316,39 @@
 
       if (!valid) return;
 
-      saveDemoAccount({
-        fullName: fullName,
-        mobile: mobile,
-        email: email,
-        password: password,
-      });
-
-      saveSession({
-        email: email,
-        name: fullName,
-        mobile: mobile,
-        signedInAt: new Date().toISOString(),
-      });
-
-      form.classList.add('hidden');
-      if (successBox) {
-        successBox.classList.remove('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Account...';
       }
+
+      apiFetch('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: fullName,
+          mobile: mobile,
+          email: email,
+          password: password,
+        }),
+      })
+        .then(function () {
+          form.classList.add('hidden');
+          if (successBox) {
+            successBox.classList.remove('hidden');
+          }
+        })
+        .catch(function (err) {
+          setFieldError(
+            emailInput,
+            emailError,
+            err.message || 'Could not create account.'
+          );
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Account';
+          }
+        });
     });
   }
 
@@ -360,6 +362,7 @@
     var emailInput = document.getElementById('forgot-email');
     var newPasswordInput = document.getElementById('forgot-new-password');
     var confirmPasswordInput = document.getElementById('forgot-confirm-password');
+    var submitBtn = form.querySelector('button[type="submit"]');
 
     var emailError = document.getElementById('forgot-email-error');
     var newPasswordError = document.getElementById('forgot-new-password-error');
@@ -414,22 +417,37 @@
 
       if (!valid) return;
 
-      var accounts = getDemoAccounts();
-      var existing = accounts.find(function (acc) {
-        return acc.email.toLowerCase() === email.toLowerCase();
-      });
-      if (existing) {
-        existing.password = newPassword;
-        saveDemoAccount(existing);
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Updating Password...';
       }
 
-      form.classList.add('hidden');
-      if (successEmailText) {
-        successEmailText.textContent = email;
-      }
-      if (successBox) {
-        successBox.classList.remove('hidden');
-      }
+      apiFetch('/api/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: email, newPassword: newPassword }),
+      })
+        .then(function () {
+          form.classList.add('hidden');
+          if (successEmailText) {
+            successEmailText.textContent = email;
+          }
+          if (successBox) {
+            successBox.classList.remove('hidden');
+          }
+        })
+        .catch(function (err) {
+          setFieldError(
+            emailInput,
+            emailError,
+            err.message || 'Unable to reset password.'
+          );
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Reset Password';
+          }
+        });
     });
   }
 
@@ -440,36 +458,11 @@
     var form = document.getElementById('booking-flow-form');
     if (!form) return;
 
-    var session = getSession();
     var authGuardNotice = document.getElementById('auth-guard-notice');
     var bookingContent = document.getElementById('booking-page-content');
     var sessionUserLabel = document.getElementById('session-user-label');
     var logoutBtn = document.getElementById('logout-btn');
 
-    if (!session || !session.email) {
-      if (authGuardNotice) authGuardNotice.classList.remove('hidden');
-      if (bookingContent) bookingContent.classList.add('hidden');
-      window.setTimeout(function () {
-        window.location.href = '/signin.html';
-      }, 1500);
-      return;
-    }
-
-    if (sessionUserLabel) {
-      sessionUserLabel.textContent =
-        session.name && session.name !== session.email
-          ? session.name + ' (' + session.email + ')'
-          : session.email;
-    }
-
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', function () {
-        clearSession();
-        window.location.href = '/signin.html';
-      });
-    }
-
-    // Retrieve Estimate details from sessionStorage
     var estimate = getStoredEstimate();
     var priceRangeText =
       formatRupees(estimate.minPrice) + ' – ' + formatRupees(estimate.maxPrice);
@@ -485,6 +478,7 @@
     var nameInput = document.getElementById('book-name');
     var phoneInput = document.getElementById('book-phone');
     var emailInput = document.getElementById('book-email');
+    var plateInput = document.getElementById('book-plate');
     var modelInput = document.getElementById('book-model');
     var dateInput = document.getElementById('book-date');
     var timeInput = document.getElementById('book-time');
@@ -494,20 +488,56 @@
     var nameError = document.getElementById('book-name-error');
     var phoneError = document.getElementById('book-phone-error');
     var emailError = document.getElementById('book-email-error');
+    var plateError = document.getElementById('book-plate-error');
     var modelError = document.getElementById('book-model-error');
     var dateError = document.getElementById('book-date-error');
     var timeError = document.getElementById('book-time-error');
+    var serverErrorBox = document.getElementById('book-server-error');
 
     var confirmationPanel = document.getElementById('booking-confirmation');
+    var trackLinkEl = document.getElementById('conf-track-link');
     var printBtn = document.getElementById('print-booking-btn');
     var bookAnotherBtn = document.getElementById('book-another-btn');
     var stepBooking = document.getElementById('step-booking');
     var stepConfirmed = document.getElementById('step-confirmed');
 
-    // Prefill from demo sign-in session
-    if (session.name && !nameInput.value) nameInput.value = session.name;
-    if (session.mobile && !phoneInput.value) phoneInput.value = session.mobile;
-    if (session.email && !emailInput.value) emailInput.value = session.email;
+    apiFetch('/api/auth/me')
+      .then(function (data) {
+        var user = data && data.user;
+        if (!user || !user.email) {
+          if (authGuardNotice) authGuardNotice.classList.remove('hidden');
+          if (bookingContent) bookingContent.classList.add('hidden');
+          window.setTimeout(function () {
+            window.location.href = '/signin.html';
+          }, 1200);
+          return;
+        }
+
+        if (sessionUserLabel) {
+          sessionUserLabel.textContent =
+            user.fullName && user.fullName !== user.email
+              ? user.fullName + ' (' + user.email + ')'
+              : user.email;
+        }
+
+        if (user.fullName && !nameInput.value) nameInput.value = user.fullName;
+        if (user.mobile && !phoneInput.value) phoneInput.value = user.mobile;
+        if (user.email && !emailInput.value) emailInput.value = user.email;
+      })
+      .catch(function () {
+        if (authGuardNotice) authGuardNotice.classList.remove('hidden');
+        if (bookingContent) bookingContent.classList.add('hidden');
+      });
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        apiFetch('/api/auth/logout', { method: 'POST' })
+          .catch(function () {})
+          .finally(function () {
+            window.location.href = '/signin.html';
+          });
+      });
+    }
 
     var today = new Date();
     var todayIso = today.toISOString().split('T')[0];
@@ -521,14 +551,23 @@
       [nameInput, nameError],
       [phoneInput, phoneError],
       [emailInput, emailError],
+      [plateInput, plateError],
       [modelInput, modelError],
       [dateInput, dateError],
       [timeInput, timeError],
     ].forEach(function (pair) {
+      if (!pair[0]) return;
       pair[0].addEventListener('input', function () {
         setFieldError(pair[0], pair[1], '');
+        if (serverErrorBox) serverErrorBox.classList.add('hidden');
       });
     });
+
+    if (plateInput) {
+      plateInput.addEventListener('input', function () {
+        plateInput.value = plateInput.value.toUpperCase();
+      });
+    }
 
     var isSubmitting = false;
 
@@ -540,6 +579,7 @@
       var customerName = nameInput.value.trim();
       var phone = phoneInput.value.trim();
       var email = emailInput.value.trim();
+      var vehicleNumber = plateInput ? plateInput.value.trim().toUpperCase() : '';
       var bikeModel = modelInput.value.trim();
       var preferredDate = dateInput.value;
       var preferredTime = timeInput.value;
@@ -564,6 +604,17 @@
           'Please enter a valid email address.'
         );
         valid = false;
+      }
+      if (vehicleNumber) {
+        var cleanPlate = vehicleNumber.replace(/[^A-Z0-9]/g, '');
+        if (cleanPlate.length < 6 || cleanPlate.length > 12) {
+          setFieldError(
+            plateInput,
+            plateError,
+            'Enter a valid registration number (e.g. TN-69-AB-1234).'
+          );
+          valid = false;
+        }
       }
       if (bikeModel.length < 1) {
         setFieldError(
@@ -598,45 +649,80 @@
         submitBtn.textContent = 'Confirming Booking...';
       }
 
-      var bookingId =
-        'PCBC-' +
-        String(Date.now()).slice(-4) +
-        String(Math.floor(10 + Math.random() * 90));
+      apiFetch('/api/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          customerName: customerName,
+          phone: phone,
+          email: email,
+          vehicleNumber: vehicleNumber,
+          bikeType: estimate.vehicleLabel,
+          bikeCategory: estimate.vehicleCategory || 'motorcycle',
+          bikeModel: bikeModel,
+          serviceId: estimate.serviceId || 'general-service',
+          estimatedMinPrice: estimate.minPrice,
+          estimatedMaxPrice: estimate.maxPrice,
+          bookingDate: preferredDate,
+          preferredTime: preferredTime,
+          notes: additionalMessage,
+        }),
+      })
+        .then(function (data) {
+          var booking = data.booking;
+          document.getElementById('conf-booking-id').textContent =
+            booking.bookingCode;
+          document.getElementById('conf-service').textContent =
+            booking.serviceTitle;
+          document.getElementById('conf-bike-type').textContent =
+            booking.bikeType;
+          document.getElementById('conf-price-range').textContent =
+            formatRupees(booking.estimatedMinPrice) +
+            ' – ' +
+            formatRupees(booking.estimatedMaxPrice);
+          document.getElementById('conf-customer-name').textContent =
+            booking.customerName;
+          document.getElementById('conf-email').textContent = booking.email;
+          document.getElementById('conf-phone').textContent = booking.phone;
+          document.getElementById('conf-bike-model').textContent =
+            booking.vehicleNumber
+              ? booking.bikeModel + ' (' + booking.vehicleNumber + ')'
+              : booking.bikeModel;
+          document.getElementById('conf-datetime').textContent =
+            booking.bookingDate + ' · ' + booking.preferredTime;
+          document.getElementById('conf-message').textContent =
+            booking.notes || 'None provided';
 
-      window.setTimeout(function () {
-        document.getElementById('conf-booking-id').textContent = bookingId;
-        document.getElementById('conf-service').textContent =
-          estimate.serviceTitle;
-        document.getElementById('conf-bike-type').textContent =
-          estimate.vehicleLabel;
-        document.getElementById('conf-price-range').textContent = priceRangeText;
-        document.getElementById('conf-customer-name').textContent =
-          customerName;
-        document.getElementById('conf-email').textContent = email;
-        document.getElementById('conf-phone').textContent = phone;
-        document.getElementById('conf-bike-model').textContent = bikeModel;
-        document.getElementById('conf-datetime').textContent =
-          preferredDate + ' · ' + preferredTime;
-        document.getElementById('conf-message').textContent =
-          additionalMessage || 'None provided';
+          if (trackLinkEl) {
+            trackLinkEl.href =
+              '/track?q=' +
+              encodeURIComponent(booking.vehicleNumber || booking.bookingCode);
+          }
 
-        form.classList.add('hidden');
-        confirmationPanel.classList.remove('hidden');
+          form.classList.add('hidden');
+          confirmationPanel.classList.remove('hidden');
 
-        if (stepBooking) {
-          stepBooking.classList.remove('is-active');
-          stepBooking.classList.add('is-done');
-        }
-        if (stepConfirmed) {
-          stepConfirmed.classList.add('is-active');
-        }
-
-        isSubmitting = false;
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Confirm Booking';
-        }
-      }, 250);
+          if (stepBooking) {
+            stepBooking.classList.remove('is-active');
+            stepBooking.classList.add('is-done');
+          }
+          if (stepConfirmed) {
+            stepConfirmed.classList.add('is-active');
+          }
+        })
+        .catch(function (err) {
+          if (serverErrorBox) {
+            serverErrorBox.textContent =
+              err.message || 'Could not confirm booking. Please try again.';
+            serverErrorBox.classList.remove('hidden');
+          }
+        })
+        .finally(function () {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirm Booking';
+          }
+        });
     });
 
     if (printBtn) {
@@ -676,4 +762,3 @@
     bootstrap();
   }
 })();
-

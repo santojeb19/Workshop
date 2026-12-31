@@ -10,6 +10,7 @@ import {
   Star,
 } from 'lucide-react';
 import { GARAGE_CONFIG, HERO_IMAGE, type ServiceId } from '../data/garageData';
+import { useWorkshopSettings } from '../context/WorkshopContext';
 import HomeShowcase from './HomeShowcase';
 
 interface HeroSectionProps {
@@ -40,6 +41,7 @@ const HIGHLIGHTS = [
 export default function HeroSection({ onBookService }: HeroSectionProps) {
   const [imageError, setImageError] = useState(false);
   const navigate = useNavigate();
+  const settings = useWorkshopSettings();
 
   const handleBookService = (serviceId: ServiceId) => {
     if (onBookService) {
@@ -85,7 +87,7 @@ export default function HeroSection({ onBookService }: HeroSectionProps) {
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 lg:py-24">
           <div className="max-w-2xl">
             <p className="text-sm sm:text-base font-medium text-[#F5A07A] tracking-wide mb-4">
-              {GARAGE_CONFIG.city}, {GARAGE_CONFIG.state}
+              {settings.city}, {settings.state}
               <span aria-hidden="true" className="mx-2 text-neutral-500">
                 ·
               </span>
@@ -103,7 +105,7 @@ export default function HeroSection({ onBookService }: HeroSectionProps) {
             </h1>
 
             <p className="text-base sm:text-lg text-neutral-200 leading-relaxed max-w-xl mb-8">
-              {GARAGE_CONFIG.heroPitch}
+              {settings.heroPitch}
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -133,7 +135,7 @@ export default function HeroSection({ onBookService }: HeroSectionProps) {
                 ·
               </span>
               <span className="font-mono tabular-nums text-neutral-200">
-                {GARAGE_CONFIG.phoneDisplay}
+                {settings.phoneDisplay}
               </span>
             </div>
           </div>

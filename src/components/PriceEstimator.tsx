@@ -6,9 +6,11 @@ import {
   calculateServiceEstimate,
   formatRupees,
   type ServiceId,
+  type ServiceItem,
 } from '../data/garageData';
 
 interface PriceEstimatorProps {
+  services?: ServiceItem[];
   vehicleId: string;
   serviceId: ServiceId;
   onVehicleChange: (vehicleId: string) => void;
@@ -17,6 +19,7 @@ interface PriceEstimatorProps {
 }
 
 export default function PriceEstimator({
+  services = SERVICES,
   vehicleId,
   serviceId,
   onVehicleChange,
@@ -29,19 +32,20 @@ export default function PriceEstimator({
   );
 
   const compatibleServices = useMemo(
-    () => SERVICES.filter((s) => s.categories.includes(selectedVehicle.category)),
-    [selectedVehicle.category]
+    () => services.filter((s) => s.categories.includes(selectedVehicle.category)),
+    [services, selectedVehicle.category]
   );
 
   const activeService = useMemo(() => {
     const match = compatibleServices.find((s) => s.id === serviceId);
-    return match ?? compatibleServices[0];
+    return match ?? compatibleServices[0] ?? SERVICES[0];
   }, [compatibleServices, serviceId]);
 
   const estimate = useMemo(() => {
     const calculated = calculateServiceEstimate(
       selectedVehicle.id,
-      activeService.id
+      activeService.id,
+      services
     );
     return {
       low: calculated.minPrice,
@@ -49,7 +53,7 @@ export default function PriceEstimator({
       parts: calculated.partsEstimate,
       labour: calculated.labourEstimate,
     };
-  }, [activeService.id, selectedVehicle.id]);
+  }, [activeService.id, selectedVehicle.id, services]);
 
   return (
     <section className="bg-[#141518] text-white py-12 sm:py-16 lg:py-20 flex-1 flex items-center">

@@ -20,6 +20,7 @@ import {
 type FilterMode = 'all' | 'scooter' | 'motorcycle';
 
 interface ServicesSectionProps {
+  services?: ServiceItem[];
   onSelectService: (serviceId: ServiceId, mode: 'estimate' | 'book') => void;
 }
 
@@ -41,11 +42,12 @@ function ServiceIcon({ name }: { name: ServiceItem['iconName'] }) {
 }
 
 export default function ServicesSection({
+  services = SERVICES,
   onSelectService,
 }: ServicesSectionProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
 
-  const visibleServices = SERVICES.filter((service) => {
+  const visibleServices = services.filter((service) => {
     if (filter === 'all') return true;
     return service.categories.includes(filter);
   });

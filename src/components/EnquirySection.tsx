@@ -10,6 +10,7 @@ import {
   Send,
 } from 'lucide-react';
 import { GARAGE_CONFIG, buildWhatsAppUrl } from '../data/garageData';
+import { submitEnquiry } from '../lib/api';
 
 const ENQUIRY_TYPES = [
   'General Service',
@@ -103,7 +104,7 @@ export default function EnquirySection() {
     return nextErrors;
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -112,7 +113,22 @@ export default function EnquirySection() {
     }
 
     setErrors({});
-    const referenceId = `ENQ-${Math.floor(1000 + Math.random() * 9000)}`;
+    let referenceId = `ENQ-${Math.floor(1000 + Math.random() * 9000)}`;
+    try {
+      const res = await submitEnquiry({
+        fullName: form.fullName.trim(),
+        mobileNumber: form.mobileNumber.trim(),
+        email: form.email.trim(),
+        bikeBrand: form.bikeBrand.trim(),
+        bikeModel: form.bikeModel.trim(),
+        enquiryType: form.enquiryType,
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      });
+      referenceId = res.referenceId;
+    } catch {
+      // Fall back gracefully if offline while preserving UX
+    }
     setSubmitted({
       ...form,
       fullName: form.fullName.trim(),

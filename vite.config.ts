@@ -3,12 +3,44 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {createApiApp} from './backend/app.mjs';
 
 export default defineConfig(() => {
+  const apiMiddleware = createApiApp();
+
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'pearl-city-bike-care-api',
+        configureServer(server) {
+          const handler = apiMiddleware as unknown as (
+            req: import('http').IncomingMessage,
+            res: import('http').ServerResponse,
+            next: (err?: unknown) => void
+          ) => void;
+          server.middlewares.use((req, res, next) => {
+            if (req.url && req.url.startsWith('/api')) {
+              return handler(req, res, next);
+            }
+            return next();
+          });
+        },
+        configurePreviewServer(server) {
+          const handler = apiMiddleware as unknown as (
+            req: import('http').IncomingMessage,
+            res: import('http').ServerResponse,
+            next: (err?: unknown) => void
+          ) => void;
+          server.middlewares.use((req, res, next) => {
+            if (req.url && req.url.startsWith('/api')) {
+              return handler(req, res, next);
+            }
+            return next();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

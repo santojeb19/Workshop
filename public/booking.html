@@ -63,10 +63,10 @@
           </div>
 
           <div class="demo-banner" role="note">
-            <strong>Frontend Demonstration Only:</strong> Your estimate and demo
-            sign-in session are stored in browser <code>sessionStorage</code>.
-            This booking form validates purely on the frontend with no backend
-            database.
+            <strong>Live Workshop Booking:</strong> Your booking is saved
+            directly to the Pearl City Bike Care database. Track live repair
+            updates anytime on the Track page using your Booking ID or bike
+            number.
           </div>
 
           <div
@@ -75,8 +75,8 @@
             role="status"
           >
             <p style="margin: 0 0 0.75rem">
-              <strong>Sign In Required:</strong> Please complete the demo sign
-              in before confirming your booking. Redirecting to Sign In...
+              <strong>Sign In Required:</strong> Please sign in before
+              confirming your booking. Redirecting to Sign In...
             </p>
             <a href="/signin.html" class="btn btn-primary btn-sm">
               Go to Sign In
@@ -86,7 +86,7 @@
           <div id="booking-page-content">
             <div class="session-bar">
               <div class="session-user">
-                Signed in (Demo):
+                Signed in as:
                 <strong id="session-user-label">Rider</strong>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 0.65rem">
@@ -196,7 +196,7 @@
                 >
                   <div class="alert-box alert-success">
                     <strong>Booking Confirmed!</strong> Your service appointment
-                    request has been validated and confirmed (Frontend Demo).
+                    has been saved to our workshop queue (Status: Pending).
                   </div>
 
                   <dl class="summary-grid">
@@ -250,10 +250,17 @@
                     class="no-print"
                     style="display: flex; flex-wrap: wrap; gap: 0.75rem"
                   >
+                    <a
+                      id="conf-track-link"
+                      href="/track"
+                      class="btn btn-primary"
+                    >
+                      Track Booking Status
+                    </a>
                     <button
                       id="print-booking-btn"
                       type="button"
-                      class="btn btn-primary"
+                      class="btn btn-secondary"
                     >
                       Print Confirmation
                     </button>
@@ -270,6 +277,11 @@
 
                 <!-- Booking Form -->
                 <form id="booking-flow-form" class="form-stack" novalidate>
+                  <div
+                    id="book-server-error"
+                    class="alert-box alert-warning hidden"
+                    role="alert"
+                  ></div>
                   <div class="form-grid-2">
                     <div class="field-group">
                       <label class="field-label" for="book-name">
@@ -310,23 +322,19 @@
 
                   <div class="form-grid-2">
                     <div class="field-group">
-                      <label class="field-label" for="book-email">
-                        Email Address <span class="required-star">*</span>
+                      <label class="field-label" for="book-plate">
+                        Bike Registration Number
+                        <span class="optional-tag">(optional, for quick tracking)</span>
                       </label>
                       <input
-                        id="book-email"
-                        name="email"
-                        type="email"
-                        autocomplete="email"
-                        class="field-input"
-                        placeholder="e.g. rider@example.com"
-                        required
+                        id="book-plate"
+                        name="vehicleNumber"
+                        type="text"
+                        class="field-input font-mono"
+                        placeholder="e.g. TN-69-AB-1234"
+                        style="text-transform: uppercase"
                       />
-                      <p
-                        id="book-email-error"
-                        class="field-error"
-                        role="alert"
-                      ></p>
+                      <p id="book-plate-error" class="field-error" role="alert"></p>
                     </div>
 
                     <div class="field-group">
@@ -347,6 +355,26 @@
                         role="alert"
                       ></p>
                     </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="book-email">
+                      Email Address <span class="required-star">*</span>
+                    </label>
+                    <input
+                      id="book-email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      class="field-input"
+                      placeholder="e.g. rider@example.com"
+                      required
+                    />
+                    <p
+                      id="book-email-error"
+                      class="field-error"
+                      role="alert"
+                    ></p>
                   </div>
 
                   <div class="form-grid-2">

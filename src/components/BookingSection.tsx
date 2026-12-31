@@ -279,11 +279,10 @@ export default function BookingSection({
                       placeholder="e.g. Vignesh Kumar"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'booking-name-error' : undefined}
-                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] placeholder:text-neutral-400 transition-colors ${
-                        errors.name
-                          ? 'border-red-600 bg-red-50/40'
-                          : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
-                      }`}
+                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] placeholder:text-neutral-400 transition-colors ${errors.name
+                        ? 'border-red-600 bg-red-50/40'
+                        : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
+                        }`}
                     />
                     {errors.name && (
                       <p
@@ -317,11 +316,10 @@ export default function BookingSection({
                       placeholder="e.g. 98765 43210"
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'booking-phone-error' : undefined}
-                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] placeholder:text-neutral-400 transition-colors ${
-                        errors.phone
-                          ? 'border-red-600 bg-red-50/40'
-                          : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
-                      }`}
+                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] placeholder:text-neutral-400 transition-colors ${errors.phone
+                        ? 'border-red-600 bg-red-50/40'
+                        : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
+                        }`}
                     />
                     {errors.phone && (
                       <p
@@ -361,11 +359,10 @@ export default function BookingSection({
                           ? 'booking-plate-error'
                           : undefined
                       }
-                      className={`w-full min-h-[48px] px-4 rounded-xl border font-mono text-base uppercase text-[#141518] placeholder:text-neutral-400 placeholder:font-sans placeholder:normal-case transition-colors ${
-                        errors.vehicleNumber
-                          ? 'border-red-600 bg-red-50/40'
-                          : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
-                      }`}
+                      className={`w-full min-h-[48px] px-4 rounded-xl border font-mono text-base uppercase text-[#141518] placeholder:text-neutral-400 placeholder:font-sans placeholder:normal-case transition-colors ${errors.vehicleNumber
+                        ? 'border-red-600 bg-red-50/40'
+                        : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
+                        }`}
                     />
                     {errors.vehicleNumber && (
                       <p
@@ -397,11 +394,10 @@ export default function BookingSection({
                       onChange={(e) => setDate(e.target.value)}
                       aria-invalid={Boolean(errors.date)}
                       aria-describedby={errors.date ? 'booking-date-error' : undefined}
-                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] transition-colors ${
-                        errors.date
-                          ? 'border-red-600 bg-red-50/40'
-                          : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
-                      }`}
+                      className={`w-full min-h-[48px] px-4 rounded-xl border text-base text-[#141518] transition-colors ${errors.date
+                        ? 'border-red-600 bg-red-50/40'
+                        : 'border-neutral-300 bg-white focus:border-[#F05A1A]'
+                        }`}
                     />
                     {errors.date && (
                       <p
